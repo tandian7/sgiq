@@ -172,7 +172,7 @@ def main():
         "version_schema": schema["version"],
         "contient_demo": any(s["demo"] for s in startups) or any(a["demo"] for a in analyses),
         "definitions": schema["enums"],
-        "secteurs": [{"id": s["id"], "libelle": s["libelle"]} for s in d["secteurs"]],
+        "secteurs": [{"id": s["id"], "libelle": s["libelle"], "description": s["description"] or ""} for s in d["secteurs"]],
         "villes": [{"id": v["id"], "nom": v["nom"], "region": v["region"]} for v in d["villes"]],
         "indicateurs": indicateurs,
         "startups": sorted(startups, key=lambda s: s["nom"].lower()),
