@@ -17,7 +17,11 @@ const L = {
   type_source: { site_officiel: 'site officiel', registre: 'registre', communique: 'communiqué', presse: 'presse', entretien: 'entretien', incubateur: 'incubateur', reseau_professionnel: 'réseau professionnel', contribution: 'contribution', autre: 'autre' },
   champ: { ajout: 'Ajout au registre', statut_activite: 'Changement de statut', statut_verification: 'Vérification', financement: 'Financement' },
   categorie: { startup: 'Startup', projet_precoce: 'Projet précoce' },
-  type_analyse: { note_sectorielle: 'Note sectorielle', opportunite: 'Opportunité', panorama: 'Panorama' }
+  type_analyse: { note_sectorielle: 'Note sectorielle', opportunite: 'Opportunité', panorama: 'Panorama' },
+  clientele: { b2c: 'Particuliers', b2b: 'Entreprises', b2g: 'Secteur public', mixte: 'Mixte' },
+  modele_economique: { vente: 'Vente', abonnement: 'Abonnement', commission: 'Commission', service: 'Prestation de service', mixte: 'Mixte' },
+  budget_demarrage: { moins_5k: 'Moins de 5 k$', '5k_25k': '5 à 25 k$', '25k_100k': '25 à 100 k$', plus_100k: 'Plus de 100 k$' },
+  difficulte: { faible: 'Faible', moyenne: 'Moyenne', elevee: 'Élevée' }
 };
 const EVENT_FLAG = { ajout: 'fl-neu', statut_verification: 'fl-ok', financement: 'fl-info' };
 const STATUS_FLAG = { active: 'fl-ok', interrompue: 'fl-warn', fermee: 'fl-bad', inconnue: 'fl-neu' };
@@ -176,6 +180,7 @@ function fiche(id) {
      ${s.financements.length ? `<ul class="rows">${s.financements.map(r => `<li><div><p><b>${kind(r)}</b>, ${fdate(r.date)}${r.statut === 'en_cours_declare' ? ' ' + flag('En cours', 'fl-info') : ''}</p><p class="small mute">${esc(r.investisseurs.join(', ') || 'Financeurs non communiqués')}</p>${r.notes ? `<p class="small">${esc(r.notes)}</p>` : ''}${srcLine(r.sources)}</div><span class="amount">${money(r.montant, r.devise)}</span></li>`).join('')}</ul>` : '<p class="mute">Cela ne signifie pas que l’entreprise n’a jamais levé de fonds.</p>'}</section>
     ${s.accompagnements.length ? `<section class="section"><h2>Accompagnement</h2><ul class="rows">${s.accompagnements.map(a => `<li><div><p><b>${esc(a.organisation)}</b>${a.programme ? ', ' + esc(a.programme) : ''}${a.annee ? ' (' + a.annee + ')' : ''}</p>${srcLine(a.sources)}</div></li>`).join('')}</ul></section>` : ''}
     ${s.analyses && s.analyses.length ? `<section class="section"><h2>Analyses qui citent cette startup</h2><ul class="rows">${s.analyses.map(a => `<li><a href="#analyse-${esc(a.id)}">${esc(a.titre)}</a></li>`).join('')}</ul><p class="note">Les analyses sont des interprétations publiées par l’observatoire. Elles n’engagent pas l’entreprise.</p></section>` : ''}
+    ${s.idees && s.idees.length ? `<section class="section"><h2>Idées d’entreprise liées</h2><ul class="rows">${s.idees.map(x => `<li><a href="#idee-${esc(x.id)}">${esc(x.titre)}</a></li>`).join('')}</ul><p class="note">Pistes publiées par l’observatoire, qui citent cette startup comme acteur existant ou comme expérience à étudier.</p></section>` : ''}
     <section class="section"><h2>Historique</h2>${hist.length ? `<ol class="tl">${hist.map(h => `<li><p class="when">${fdate(h.date)}</p>${h.html}</li>`).join('')}</ol>` : '<p class="mute">Aucun autre événement enregistré.</p>'}</section>
    </div></div></div>`;
 }
@@ -274,8 +279,9 @@ function accueil() {
   view.innerHTML = `<div class="stack home">
   <header class="hero"><h1 tabindex="-1">L’observatoire de l’écosystème startup guinéen</h1>
    <p class="lead">Qui crée quoi, qui finance quoi, et ce qui manque encore. Des faits vérifiés et sourcés, des indicateurs calculés sur ces faits, et des analyses signées qui les interprètent.</p>
-   <p class="cta"><a class="btn primary" href="#idees">Trouver une idée</a><a class="btn" href="#explorer">Parcourir le registre</a></p></header>
+   <p class="cta"><a class="btn primary" href="#idees">Parcourir les idées</a><a class="btn" href="#explorer">Parcourir le registre</a></p></header>
   <ul class="keys" aria-label="Chiffres clés">${key.map(k => `<li><a href="${k[2]}"><b>${k[0]}</b><span>${k[1]}</span></a></li>`).join('')}</ul>
+  ${D.idees.length ? `<section class="stack"><div class="section-head"><h2>Idée de la semaine</h2><a href="#idees">Toutes les idées</a></div><ul class="entries ideas">${ideeCard(D.idees[0], true)}</ul></section>` : ''}
   <section class="stack"><div class="section-head"><h2>Dernières analyses</h2><a href="#analyses">Toutes les analyses</a></div>
    ${A.length ? `<ul class="entries">${A.slice(0, 3).map(analyseCard).join('')}</ul>` : '<p class="empty">Les premières analyses seront publiées prochainement.</p>'}</section>
   <section class="stack"><h2>Trois niveaux d’information, jamais mélangés</h2>
@@ -293,7 +299,7 @@ function accueil() {
 function analyses() {
   const A = D.analyses;
   view.innerHTML = `<div class="stack">
-  <div><h1 tabindex="-1">Analyses</h1><p class="intro">Pour chercher par domaine ou par région, utilisez <a href="#idees">Trouver une idée</a>. Des lectures de l’écosystème fondées sur le registre et sur des sources publiques : état d’un secteur, besoins peu couverts, panoramas. Chaque analyse est signée et datée, et sépare les faits des hypothèses. Aucune ne constitue un conseil d’investissement.</p></div>
+  <div><h1 tabindex="-1">Analyses</h1><p class="intro">Des lectures de l’écosystème fondées sur le registre et sur des sources publiques : état d’un secteur, besoins peu couverts, panoramas. Chaque analyse est signée et datée, et sépare les faits des hypothèses. Aucune ne constitue un conseil d’investissement. Pour des pistes concrètes, voir les <a href="#idees">idées d’entreprise</a>.</p></div>
   ${A.length ? `<ul class="entries">${A.map(analyseCard).join('')}</ul>` : '<p class="empty">Aucune analyse publiée pour l’instant.</p>'}
   </div>`;
 }
@@ -316,80 +322,89 @@ function analyse(id) {
   </article></div>`;
 }
 
-/* Explorateur d'idées : croise le registre, les indicateurs et les analyses pour un domaine et une région.
-   Tout est calculé dans le navigateur à partir des données publiées : ce sont des pistes, pas des recommandations. */
-const ist = { q: '', secteur: '', region: '' };
+/* Idées : catalogue de fiches rédigées et notées (à la manière d'IdeaBrowser, pour la Guinée) */
+const NOTES = [['demande', 'Demande', 'Preuves que le besoin existe'], ['concurrence', 'Concurrence', 'Espace laissé par les acteurs existants'],
+  ['faisabilite', 'Faisabilité', 'Facilité à lancer avec des moyens locaux'], ['financement', 'Financement', 'Subventions, programmes et investisseurs accessibles']];
+const pips = n => `<span class="pips" aria-hidden="true">${[1, 2, 3, 4, 5].map(k => `<i${k <= n ? ' class="on"' : ''}></i>`).join('')}</span>`;
+const noteFr = n => String(n).replace('.', ',');
+const ideeCard = (i, big) => `<li${big ? ' class="feat"' : ''}><a class="entry idea-card" href="#idee-${esc(i.id)}">
+   <div class="flags">${big ? flag('Idée de la semaine', 'fl-ok') : ''}${flag(i.secteur, 'fl-neu')}${flag(lab('budget_demarrage', i.budget_demarrage), 'fl-info')}</div>
+   <h2>${esc(i.titre)}</h2><p class="entry-desc">${esc(i.accroche)}</p>
+   <ul class="mini-notes">${NOTES.map(([k, l]) => `<li><span>${l}</span>${pips(i.notes[k])}<span class="sr">${i.notes[k]} sur 5</span></li>`).join('')}</ul>
+   <p class="entry-foot"><span>Note globale : <b>${noteFr(i.note_globale)} / 5</b></span><span>${i.villes.length ? esc(i.villes.map(v => v.nom).join(', ')) : 'Tout le pays'}</span></p></a></li>`;
+const ist = { q: '', secteur: '', budget: '', clientele: '', tri: 'recentes' };
 const fold = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const strip = h => String(h || '').replace(/<[^>]+>/g, ' ');
 function idees() {
-  const regions = [...new Set(D.villes.map(v => v.region))].sort((a, b) => a.localeCompare(b, 'fr'));
+  const I = D.idees;
+  const opts = (k, vals, all) => `<option value="">${all}</option>` + vals.map(v => `<option value="${esc(v)}"${ist[k] === v ? ' selected' : ''}>${esc(lab(k, v))}</option>`).join('');
+  const secs = D.secteurs.filter(x => I.some(i => i.secteur_id === x.id));
   view.innerHTML = `<div class="stack">
-  <div><h1 tabindex="-1">Trouver une idée</h1><p class="intro">Tapez un domaine, un problème ou un mot-clé, ou choisissez un secteur et une région. L’outil croise le registre, les indicateurs et les analyses pour montrer ce qui existe déjà, qui finance, et où l’offre manque.</p></div>
+  <div><h1 tabindex="-1">Idées d’entreprise en Guinée</h1><p class="intro">Des besoins documentés et une façon d’y répondre. Chaque idée s’appuie sur des sources publiques et sur le registre, et elle est notée selon une <a href="#methodologie-idees">grille publique</a> : demande, concurrence, faisabilité, financement.</p></div>
   <div class="filters ifilters" role="search">
-   <label class="field grow">${searchIco}<span class="sr">Domaine, problème ou mot-clé</span><input id="iq" type="search" placeholder="Ex. : paiement, élevage, énergie solaire, école" value="${esc(ist.q)}" autocomplete="off"></label>
-   <label class="field"><span class="label">Secteur</span><select id="isecteur"><option value="">Tous les secteurs</option>${D.secteurs.map(x => `<option value="${esc(x.id)}"${x.id === ist.secteur ? ' selected' : ''}>${esc(x.libelle)}</option>`).join('')}</select>${chev}</label>
-   <label class="field"><span class="label">Région</span><select id="iregion"><option value="">Toutes les régions</option>${regions.map(r => `<option value="${esc(r)}"${r === ist.region ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>${chev}</label>
+   <label class="field grow">${searchIco}<span class="sr">Rechercher une idée</span><input id="iq" type="search" placeholder="Rechercher : élevage, paiement, école, Labé…" value="${esc(ist.q)}" autocomplete="off"></label>
+   <label class="field"><span class="label">Secteur</span><select data-ik="secteur"><option value="">Tous les secteurs</option>${secs.map(x => `<option value="${esc(x.id)}"${ist.secteur === x.id ? ' selected' : ''}>${esc(x.libelle)}</option>`).join('')}</select>${chev}</label>
+   <label class="field"><span class="label">Budget</span><select data-ik="budget">${opts('budget_demarrage', Object.keys(D.definitions.budget_demarrage), 'Tous les budgets').replace(/budget_demarrage/g, 'budget')}</select>${chev}</label>
+   <label class="field"><span class="label">Clientèle</span><select data-ik="clientele">${opts('clientele', Object.keys(D.definitions.clientele), 'Tous les clients')}</select>${chev}</label>
   </div>
-  <div id="ires" class="stack" aria-live="polite"></div>
-  <p class="note">Ces pistes sont calculées à partir des fiches publiées et des analyses de l’observatoire. Un secteur peu couvert dans le registre peut compter des entreprises non encore recensées : vérifiez toujours sur le terrain. Rien ici ne constitue un conseil d’investissement.</p>
+  <div class="toolbar"><div class="result"><span id="irc" aria-live="polite"></span></div>
+   <div class="seg" role="group" aria-label="Trier">${[['recentes', 'Plus récentes'], ['notes', 'Mieux notées']].map(x => `<button type="button" data-itri="${x[0]}" aria-pressed="false">${x[1]}</button>`).join('')}</div></div>
+  <ul class="entries ideas" id="ilist"></ul><p class="empty" id="iempty" hidden>Aucune idée ne correspond à ces critères pour l’instant.</p>
+  <p class="note">Les idées sont des pistes publiées par l’observatoire. Les budgets sont des ordres de grandeur et les notes reflètent les preuves disponibles à la date de publication. Rien ici ne constitue un conseil d’investissement.</p>
   </div>`;
-  document.getElementById('iq').addEventListener('input', e => { ist.q = e.target.value; ideesRes(); });
-  document.getElementById('isecteur').addEventListener('change', e => { ist.secteur = e.target.value; ideesRes(); });
-  document.getElementById('iregion').addEventListener('change', e => { ist.region = e.target.value; ideesRes(); });
-  ideesRes();
+  // Les options de budget ont leurs libellés propres
+  view.querySelector('select[data-ik="budget"]').innerHTML = `<option value="">Tous les budgets</option>` + Object.keys(D.definitions.budget_demarrage).map(v => `<option value="${esc(v)}"${ist.budget === v ? ' selected' : ''}>${esc(lab('budget_demarrage', v))}</option>`).join('');
+  document.getElementById('iq').addEventListener('input', e => { ist.q = e.target.value; ideesList(); });
+  view.querySelectorAll('select[data-ik]').forEach(sel => sel.addEventListener('change', e => { ist[e.target.dataset.ik] = e.target.value; ideesList(); }));
+  ideesList();
 }
-function ideesRes() {
-  const out = document.getElementById('ires'); if (!out) return;
+function ideesList() {
   const words = fold(ist.q).split(/[^a-z0-9]+/).filter(w => w.length > 2);
-  const hit = text => words.length && words.some(w => fold(text).includes(w));
-  // Secteurs visés : celui choisi, sinon ceux que le texte évoque (nom, description, startups, analyses)
-  let secs = ist.secteur ? [ist.secteur] : words.length ? D.secteurs.filter(x => hit(x.libelle + ' ' + x.description) ||
-    D.startups.some(s => s.secteur_id === x.id && hit(s.nom + ' ' + s.description))).map(x => x.id) : [];
-  const inRegion = s => !ist.region || s.region === ist.region;
-  const P = D.indicateurs.par_secteur;
-  const startups = D.startups.filter(s => s.categorie === 'startup' && inRegion(s) && (secs.length ? secs.includes(s.secteur_id) : (!words.length || hit(s.nom + ' ' + s.description))));
-  const A = D.analyses.filter(a => (secs.length && a.secteurs.some(x => secs.includes(x.id))) || hit(a.titre + ' ' + a.resume + ' ' + strip(a.html)));
-  const regions = [...new Set(D.villes.map(v => v.region))];
-  const blocks = [];
-
-  if (!secs.length && !words.length && !ist.region) {
-    // Point de départ : les secteurs où l'offre est la plus mince
-    const thin = P.filter(x => x.actives <= 1).sort((a, b) => a.actives - b.actives || b.arrets - a.arrets);
-    blocks.push(`<section class="stack"><div><h2>Secteurs où l’offre est la plus mince</h2><p class="small mute">Au plus une startup active dans le registre. Choisissez-en un pour voir le détail.</p></div>
-     <ul class="picks">${thin.map(x => `<li><button type="button" data-isec="${esc(x.id)}"><b>${esc(x.libelle)}</b><span>${x.actives} active${x.actives > 1 ? 's' : ''}${x.arrets ? `, ${x.arrets} arrêt${x.arrets > 1 ? 's' : ''}` : ''}${x.operations ? `, ${x.operations} financement${x.operations > 1 ? 's' : ''}` : ''}</span></button></li>`).join('')}</ul></section>`);
-  } else {
-    if (words.length && !secs.length && !startups.length && !A.length) {
-      out.innerHTML = '<p class="empty">Rien dans le registre ni dans les analyses ne correspond à cette recherche. C’est peut-être un domaine encore inexploré, ou simplement absent du registre : essayez un autre mot ou choisissez un secteur.</p>';
-      return;
-    }
-    secs.forEach(id => {
-      const x = P.find(p => p.id === id), lib = (D.secteurs.find(z => z.id === id) || {}).libelle || id;
-      const all = D.startups.filter(s => s.categorie === 'startup' && s.secteur_id === id);
-      const present = new Set(all.filter(s => s.statut_activite === 'active').map(s => s.region));
-      const absent = regions.filter(r => !present.has(r));
-      const funders = {};
-      all.forEach(s => s.financements.filter(r => r.statut === 'documente').forEach(r => r.investisseurs.forEach(n => { funders[n] = (funders[n] || 0) + 1; })));
-      all.forEach(s => s.accompagnements.forEach(a => { funders[a.organisation] = (funders[a.organisation] || 0) + 1; }));
-      const signals = [];
-      if (x.actives === 0) signals.push('Aucune startup active recensée dans ce secteur.');
-      else if (x.actives === 1) signals.push('Une seule startup active recensée : le secteur reste très peu couvert.');
-      if (x.arrets) signals.push(`${x.arrets} startup${x.arrets > 1 ? 's' : ''} du secteur ${x.arrets > 1 ? 'ont' : 'a'} cessé ou interrompu son activité : regardez pourquoi avant de vous lancer.`);
-      if (x.operations && x.actives <= 1) signals.push('Des financements existent dans ce secteur alors que peu de startups y sont actives.');
-      if (x.subventions_prix) signals.push(`${x.subventions_prix} subvention${x.subventions_prix > 1 ? 's' : ''} ou prix documenté${x.subventions_prix > 1 ? 's' : ''} : des programmes publics ou de bailleurs s’y intéressent.`);
-      if (ist.region && !present.has(ist.region)) signals.push(`Aucune startup active de ce secteur dans la région de ${ist.region}.`);
-      blocks.push(`<section class="panel stack idea">
-       <div class="section-head"><h2>${esc(lib)}</h2><a href="#indicateurs">Indicateurs</a></div>
-       <dl class="facts"><div><dt>Actives</dt><dd>${x.actives}</dd></div><div><dt>Arrêts</dt><dd>${x.arrets}</dd></div><div><dt>Financements</dt><dd>${x.operations}</dd></div><div><dt>Montant documenté</dt><dd>${x.montant_usd ? usd(x.montant_usd) : '–'}</dd></div><div><dt>Création la plus récente</dt><dd>${x.derniere_creation || '–'}</dd></div></dl>
-       ${signals.length ? `<div><h3>Ce que montrent les données</h3><ul class="signals">${signals.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
-       <div><h3>Régions sans startup active dans ce secteur</h3><p>${absent.length ? absent.map(esc).join(', ') : 'Aucune : le secteur est présent dans toutes les régions.'}</p></div>
-       ${Object.keys(funders).length ? `<div><h3>Financeurs et accompagnateurs déjà présents</h3><p>${Object.entries(funders).sort((a, b) => b[1] - a[1]).map(([n]) => esc(n)).join(', ')}</p></div>` : ''}
-      </section>`);
-    });
-    if (A.length) blocks.push(`<section class="stack"><h2>Analyses sur ce sujet</h2><ul class="entries">${A.map(analyseCard).join('')}</ul></section>`);
-    blocks.push(`<section class="stack"><div><h2>Startups déjà présentes${ist.region ? ' dans la région de ' + esc(ist.region) : ''}</h2><p class="small mute">Pour comprendre ce qui existe, ce qui marche et ce qui a échoué.</p></div>
-     ${startups.length ? `<ul class="entries">${startups.map(entryCard).join('')}</ul>` : '<p class="empty">Aucune startup recensée pour ces critères.</p>'}</section>`);
-  }
-  out.innerHTML = blocks.join('');
+  const text = i => fold([i.titre, i.accroche, i.secteur, i.villes.map(v => v.nom + ' ' + v.region).join(' '), i.html.replace(/<[^>]+>/g, ' ')].join(' '));
+  let f = D.idees.filter(i => (!ist.secteur || i.secteur_id === ist.secteur) && (!ist.budget || i.budget_demarrage === ist.budget) &&
+    (!ist.clientele || i.clientele === ist.clientele) && (!words.length || words.every(w => text(i).includes(w))));
+  if (ist.tri === 'notes') f = [...f].sort((a, b) => b.note_globale - a.note_globale);
+  document.querySelectorAll('[data-itri]').forEach(b => { const on = b.dataset.itri === ist.tri; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const pristine = !words.length && !ist.secteur && !ist.budget && !ist.clientele && ist.tri === 'recentes';
+  document.getElementById('ilist').innerHTML = f.map((i, k) => ideeCard(i, pristine && k === 0)).join('');
+  document.getElementById('iempty').hidden = f.length > 0;
+  document.getElementById('irc').textContent = f.length + ' idée' + (f.length > 1 ? 's' : '') + ' sur ' + D.idees.length;
+}
+function idee(id) {
+  const i = D.idees.find(x => x.id === id);
+  if (!i) { view.innerHTML = `<div class="stack"><h1 tabindex="-1">Idée introuvable</h1><p>Cette idée n’existe pas ou n’est plus publiée.</p><p><a class="btn" href="#idees">Toutes les idées</a></p></div>`; return; }
+  const x = D.indicateurs.par_secteur.find(p => p.id === i.secteur_id) || {};
+  const present = new Set(D.startups.filter(s => s.secteur_id === i.secteur_id && s.statut_activite === 'active').map(s => s.region));
+  const absent = [...new Set(D.villes.map(v => v.region))].filter(r => !present.has(r));
+  const facts = [['Clientèle', lab('clientele', i.clientele)], ['Modèle économique', lab('modele_economique', i.modele_economique)], ['Budget pour tester', lab('budget_demarrage', i.budget_demarrage)],
+    ['Difficulté', lab('difficulte', i.difficulte)], ['Où', i.villes.length ? i.villes.map(v => v.nom).join(', ') : 'Tout le pays']];
+  const body = `Idée : ${i.titre} (${location.origin}${location.pathname}#idee-${i.id})\n\nPassage à corriger :\n\nCorrection proposée :\n\nSource (lien ou explication) :\n`;
+  view.innerHTML = `<div class="stack">
+  <nav class="crumbs" aria-label="Fil d’Ariane"><a href="#idees">Idées</a><span aria-hidden="true">/</span><span aria-current="page">${esc(i.titre)}</span></nav>
+  <header class="fiche-head"><p class="flags">${flag(i.secteur, 'fl-neu')}${flag(lab('budget_demarrage', i.budget_demarrage), 'fl-info')}</p><h1 tabindex="-1">${esc(i.titre)}</h1><p class="lead">${esc(i.accroche)}</p>
+   <p class="small mute">${esc(i.auteur)}, publié le ${fdate(i.date_publication)}${i.date_mise_a_jour ? `, mis à jour le ${fdate(i.date_mise_a_jour)}` : ''}. Niveau de confiance : ${esc(lab('niveau_confiance', i.niveau_confiance)).toLowerCase()}.</p></header>
+  <div class="fiche">
+   <aside class="side" aria-label="Notes et caractéristiques">
+    <div class="panel">
+     <div class="score-head"><b>${noteFr(i.note_globale)}</b><span>/ 5<br>note globale</span></div>
+     <ul class="notes">${NOTES.map(([k, l, d]) => `<li><div><b>${l}</b><span>${d}</span></div><div class="nv">${pips(i.notes[k])}<span>${i.notes[k]}/5</span></div></li>`).join('')}</ul>
+     <dl class="facts idea-facts">${facts.map(f => `<div><dt>${f[0]}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>
+    </div>
+    <div class="panel">
+     <p><b>${esc(i.secteur)} dans le registre</b></p>
+     <dl class="kv"><dt>Startups actives</dt><dd>${x.actives ?? '–'}</dd></dl><dl class="kv"><dt>Arrêts</dt><dd>${x.arrets ?? '–'}</dd></dl>
+     <dl class="kv"><dt>Financements documentés</dt><dd>${x.operations ?? '–'}${x.montant_usd ? ' (' + usd(x.montant_usd) + ')' : ''}</dd></dl>
+     <p class="small mute">Régions sans startup active : ${absent.length ? esc(absent.join(', ')) : 'aucune'}.</p>
+     <p class="small"><a href="#indicateurs">Tous les indicateurs par secteur</a></p>
+    </div>
+    ${ext(ISSUE('correction.yml', 'Correction : ' + i.titre, body), 'Signaler une erreur', 'btn')}
+   </aside>
+   <div class="fiche-main"><article class="prose analyse">
+    <div class="analyse-body">${i.html}</div>
+    ${i.startups.length ? `<h2>Fiches du registre liées</h2><ul>${i.startups.map(s => `<li><a href="#fiche-${esc(s.id)}">${esc(s.nom)}</a></li>`).join('')}</ul>` : ''}
+    ${i.analyses.length ? `<h2>Analyses liées</h2><ul>${i.analyses.map(a => `<li><a href="#analyse-${esc(a.id)}">${esc(a.titre)}</a></li>`).join('')}</ul>` : ''}
+    <h2>Sources</h2><ul class="srcs">${i.sources.map(x => `<li>${x.url ? ext(x.url, esc(x.titre)) : esc(x.titre)} <span class="mute">(${esc(lab('type_source', x.type))}${x.editeur ? ', ' + esc(x.editeur) : ''}${x.date_publication ? ', ' + fdate(x.date_publication) : ''})</span></li>`).join('')}</ul>
+    <p class="note">Cette idée est une piste publiée par l’observatoire, pas une étude de marché. Le budget est un ordre de grandeur et les notes reflètent les preuves disponibles à la date de publication. Vérifiez sur le terrain avant d’investir.</p>
+   </article></div></div></div>`;
 }
 
 /* Méthodologie */
@@ -416,6 +431,15 @@ function methodologie() {
   <li><b>Relecture humaine.</b> Des outils automatiques peuvent aider à la veille et à la rédaction, mais chaque analyse est relue avant publication.</li>
   <li><b>Pas de conseil.</b> Une analyse ne recommande pas d’investir dans une entreprise et ne note aucune startup.</li></ul>
   <h2>Types d’analyse</h2>${defs('type_analyse')}
+  <h2 id="notation" tabindex="-1">Comment les idées sont notées</h2>
+  <p>Chaque idée reçoit quatre notes de 1 à 5, justifiées dans sa fiche. La note globale est leur moyenne.</p>
+  <dl class="defs"><dt>Demande</dt><dd>1 : aucune preuve publique du besoin. 3 : une source crédible. 5 : plusieurs sources indépendantes ou un financeur qui cible ce besoin.</dd>
+  <dt>Concurrence</dt><dd>1 : marché saturé. 3 : quelques acteurs, souvent informels. 5 : aucune offre recensée.</dd>
+  <dt>Faisabilité</dt><dd>1 : capitaux, technologie ou autorisations hors de portée d’une petite équipe. 3 : équipe et partenaires nécessaires. 5 : lançable seul, avec des moyens locaux.</dd>
+  <dt>Financement</dt><dd>1 : aucun financement identifié. 3 : un programme ou un financeur actif dans le secteur. 5 : plusieurs sources de financement ciblant ce besoin.</dd></dl>
+  <h2>Budget de démarrage</h2>${defs('budget_demarrage')}
+  <p class="small mute">Le budget est un ordre de grandeur pour tester l’idée, pas une donnée vérifiée.</p>
+  <h2>Difficulté</h2>${defs('difficulte')}
   <h2>Statut d’activité</h2>${defs('statut_activite')}
   <p class="small mute">Une absence d’information récente ne constitue jamais une preuve de fermeture.</p>
   <h2>Statut de vérification</h2>${defs('statut_verification')}
@@ -477,10 +501,10 @@ function contact() {
 }
 
 const VIEWS = { accueil, idees, analyses, explorer: repertoire, financements, indicateurs, methodologie, 'a-propos': apropos, contact };
-const TITLES = { accueil: 'Accueil', idees: 'Trouver une idée', analyses: 'Analyses', explorer: 'Registre des startups', financements: 'Financements', indicateurs: 'Indicateurs', methodologie: 'Méthodologie', 'a-propos': 'À propos', contact: 'Contact' };
+const TITLES = { accueil: 'Accueil', idees: 'Idées d’entreprise', analyses: 'Analyses', explorer: 'Registre des startups', financements: 'Financements', indicateurs: 'Indicateurs', methodologie: 'Méthodologie', 'a-propos': 'À propos', contact: 'Contact' };
 const HOME_TITLE = 'StartupGuineeIQ, observatoire de l’écosystème startup guinéen';
 /* Anciennes adresses : elles ouvrent la page qui contient désormais la section, à la bonne place */
-const ALIASES = { registre: ['explorer'], repertoire: ['explorer'], evolutions: ['indicateurs', 'evolutions'], signalements: ['contact', 'signalements'], cookies: ['confidentialite', 'cookies'], 'propriete-intellectuelle': ['cgu', 'licence'] };
+const ALIASES = { 'methodologie-idees': ['methodologie', 'notation'], registre: ['explorer'], repertoire: ['explorer'], evolutions: ['indicateurs', 'evolutions'], signalements: ['contact', 'signalements'], cookies: ['confidentialite', 'cookies'], 'propriete-intellectuelle': ['cgu', 'licence'] };
 /* Pages légales (assets/legal.js) : des pages de texte, qui ne dépendent pas des données du registre */
 const LEGAL_PARTS = typeof sgLegal === 'function' ? sgLegal(ext) : {};
 /* Une section intégrée dans une autre page : ses titres descendent d'un niveau */
@@ -499,13 +523,14 @@ let first = true;
 function route() {
   const raw = location.hash.slice(1) || 'accueil';
   const [h, anchor] = ALIASES[raw] || [raw];
-  const v = h.startsWith('fiche-') ? 'fiche' : h.startsWith('analyse-') ? 'analyse' : (VIEWS[h] ? h : 'accueil');
+  const v = h.startsWith('fiche-') ? 'fiche' : h.startsWith('analyse-') ? 'analyse' : h.startsWith('idee-') ? 'idee' : (VIEWS[h] ? h : 'accueil');
   document.querySelectorAll('#nav a, .drawer-nav a').forEach(a => {
-    const on = a.dataset.v === v || (v === 'fiche' && a.dataset.v === 'explorer') || (v === 'analyse' && a.dataset.v === 'analyses') || (a.dataset.v === h);
+    const on = a.dataset.v === v || (v === 'fiche' && a.dataset.v === 'explorer') || (v === 'analyse' && a.dataset.v === 'analyses') || (v === 'idee' && a.dataset.v === 'idees') || (a.dataset.v === h);
     a.classList.toggle('on', on);
     if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   if (v === 'fiche') { const s = D.startups.find(x => x.id === h.slice(6)); fiche(h.slice(6)); document.title = (s ? s.nom : 'Fiche introuvable') + ' | StartupGuineeIQ'; }
+  else if (v === 'idee') { const i = D.idees.find(x => x.id === h.slice(5)); idee(h.slice(5)); document.title = (i ? i.titre : 'Idée introuvable') + ' | StartupGuineeIQ'; }
   else if (v === 'analyse') { const a = D.analyses.find(x => x.id === h.slice(8)); analyse(h.slice(8)); document.title = (a ? a.titre : 'Analyse introuvable') + ' | StartupGuineeIQ'; }
   else { VIEWS[v](); document.title = v === 'accueil' ? HOME_TITLE : TITLES[v] + ' | StartupGuineeIQ'; }
   // Au changement de vue : retour en haut et focus sur le titre, pour le clavier et les lecteurs d'écran
@@ -519,7 +544,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.statut !== undefined) { st.statut = b.dataset.statut; list(); }
   else if (b.dataset.fetat !== undefined) { st.fetat = b.dataset.fetat; rounds(); }
-  else if (b.dataset.isec !== undefined) { ist.secteur = b.dataset.isec; const sel = document.getElementById('isecteur'); if (sel) sel.value = ist.secteur; ideesRes(); }
+  else if (b.dataset.itri !== undefined) { ist.tri = b.dataset.itri; ideesList(); }
   else if (b.id === 'freset') { st.ftype = ''; st.fetat = ''; rounds(); }
   else if (b.id === 'reset') {
     Object.assign(st, { q: '', secteur: '', statut: 'tous' });

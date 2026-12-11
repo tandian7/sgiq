@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Modèle de données de l'observatoire StartupGuineeIQ : le référentiel des faits (startups, financements, vérifications) et les analyses publiées à partir de ce référentiel. Source unique : la validation (scripts/validate.py), le dictionnaire (docs/dictionnaire-donnees.md) et le schéma PostgreSQL (sql/schema.sql) sont générés à partir de ce fichier.",
   "enums": {
     "categorie": {
@@ -71,6 +71,30 @@
       "note_sectorielle": "État d'un secteur : startups actives, arrêts, financements, acteurs d'appui et signaux de demande.",
       "opportunite": "Besoin identifié par des signaux sourcés et peu couvert par les startups recensées. Ce n'est ni une recommandation ni un conseil d'investissement.",
       "panorama": "Vue d'ensemble de l'écosystème sur une période (trimestre, année)."
+    },
+    "modele_economique": {
+      "vente": "Vente de produits ou d'équipements.",
+      "abonnement": "Paiement récurrent pour un service ou un logiciel.",
+      "commission": "Prélèvement sur des transactions mises en relation.",
+      "service": "Prestation facturée à l'acte ou au forfait.",
+      "mixte": "Plusieurs sources de revenus combinées."
+    },
+    "clientele": {
+      "b2c": "Particuliers.",
+      "b2b": "Entreprises, commerçants, coopératives.",
+      "b2g": "Administrations, collectivités, établissements publics.",
+      "mixte": "Plusieurs types de clients."
+    },
+    "budget_demarrage": {
+      "moins_5k": "Moins de 5 000 dollars US pour tester l'idée.",
+      "5k_25k": "De 5 000 à 25 000 dollars US.",
+      "25k_100k": "De 25 000 à 100 000 dollars US.",
+      "plus_100k": "Plus de 100 000 dollars US."
+    },
+    "difficulte": {
+      "faible": "Lancement possible seul ou à deux, sans technologie complexe ni autorisation particulière.",
+      "moyenne": "Demande une équipe, un produit à construire ou des partenaires clés.",
+      "elevee": "Demande des capitaux importants, une technologie avancée ou des autorisations réglementaires."
     }
   },
   "tables": [
@@ -835,6 +859,161 @@
           "description": "true si la ligne est fictive."
         }
       ]
+    },
+    {
+      "name": "idees",
+      "file": "data/idees.csv",
+      "description": "Idées d'entreprise publiées par l'observatoire : un besoin documenté en Guinée et une façon d'y répondre. Chaque idée est notée selon une grille publique, signée et datée. Le texte est dans data/idees/<fichier>.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "id",
+          "required": true,
+          "description": "Identifiant stable (kebab-case), utilisé dans l'adresse de la page."
+        },
+        {
+          "name": "titre",
+          "type": "text",
+          "required": true,
+          "description": "Nom court de l'idée."
+        },
+        {
+          "name": "accroche",
+          "type": "text",
+          "required": true,
+          "description": "L'idée en une phrase : le problème et la réponse."
+        },
+        {
+          "name": "fichier",
+          "type": "text",
+          "required": true,
+          "description": "Nom du fichier Markdown de la fiche, dans data/idees/."
+        },
+        {
+          "name": "secteur_id",
+          "type": "ref",
+          "ref": "secteurs",
+          "required": true,
+          "description": "Secteur principal."
+        },
+        {
+          "name": "ville_ids",
+          "type": "ref_list",
+          "ref": "villes",
+          "required": false,
+          "description": "Villes ou régions où l'idée est la plus pertinente, séparées par ';'. Vide = tout le pays."
+        },
+        {
+          "name": "clientele",
+          "type": "enum",
+          "enum": "clientele",
+          "required": true,
+          "description": "Type de clients visés."
+        },
+        {
+          "name": "modele_economique",
+          "type": "enum",
+          "enum": "modele_economique",
+          "required": true,
+          "description": "Source de revenus principale."
+        },
+        {
+          "name": "budget_demarrage",
+          "type": "enum",
+          "enum": "budget_demarrage",
+          "required": true,
+          "description": "Ordre de grandeur pour tester l'idée. C'est une estimation, pas une donnée."
+        },
+        {
+          "name": "difficulte",
+          "type": "enum",
+          "enum": "difficulte",
+          "required": true,
+          "description": "Difficulté de lancement."
+        },
+        {
+          "name": "note_demande",
+          "type": "int",
+          "required": true,
+          "description": "Preuves de demande, de 1 à 5."
+        },
+        {
+          "name": "note_concurrence",
+          "type": "int",
+          "required": true,
+          "description": "Espace laissé par la concurrence, de 1 (saturé) à 5 (vide)."
+        },
+        {
+          "name": "note_faisabilite",
+          "type": "int",
+          "required": true,
+          "description": "Facilité à lancer avec des moyens locaux, de 1 à 5."
+        },
+        {
+          "name": "note_financement",
+          "type": "int",
+          "required": true,
+          "description": "Financements accessibles (subventions, programmes, investisseurs), de 1 à 5."
+        },
+        {
+          "name": "startup_ids",
+          "type": "ref_list",
+          "ref": "startups",
+          "required": false,
+          "description": "Startups du registre actives sur le sujet ou dont l'histoire éclaire l'idée."
+        },
+        {
+          "name": "analyse_ids",
+          "type": "ref_list",
+          "ref": "analyses",
+          "required": false,
+          "description": "Analyses de l'observatoire sur lesquelles l'idée s'appuie."
+        },
+        {
+          "name": "source_ids",
+          "type": "ref_list",
+          "ref": "sources",
+          "required": true,
+          "description": "Sources externes qui documentent le besoin."
+        },
+        {
+          "name": "auteur",
+          "type": "text",
+          "required": true,
+          "description": "Signature de la fiche."
+        },
+        {
+          "name": "date_publication",
+          "type": "date",
+          "required": true,
+          "description": "Date de publication. La plus récente est mise en avant sur l'accueil."
+        },
+        {
+          "name": "date_mise_a_jour",
+          "type": "date",
+          "required": false,
+          "description": "Date de la dernière mise à jour."
+        },
+        {
+          "name": "niveau_confiance",
+          "type": "enum",
+          "enum": "niveau_confiance",
+          "required": true,
+          "description": "Solidité des preuves qui soutiennent l'idée."
+        },
+        {
+          "name": "publie",
+          "type": "bool",
+          "required": true,
+          "description": "true si l'idée est visible sur le site."
+        },
+        {
+          "name": "demo",
+          "type": "bool",
+          "required": true,
+          "description": "true si la ligne est fictive."
+        }
+      ]
     }
   ],
   "rules": [
@@ -852,6 +1031,8 @@
     "Une ligne réelle ne cite jamais une ligne de démonstration (demo = true). Les lignes de démonstration disparaissent avant le lancement public (validation --strict).",
     "Deux startups au nom très proche déclenchent un avertissement de doublon possible.",
     "Une analyse a au moins une source externe et son fichier Markdown existe dans data/analyses/.",
-    "Une analyse publiée ne cite que des startups dont la fiche est publiée."
+    "Une analyse publiée ne cite que des startups dont la fiche est publiée.",
+    "Une idée a au moins une source externe, son fichier Markdown existe dans data/idees/ et ses quatre notes sont comprises entre 1 et 5.",
+    "Une idée publiée ne cite que des startups publiées et des analyses publiées."
   ]
 }

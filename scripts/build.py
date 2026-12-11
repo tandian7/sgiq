@@ -163,14 +163,38 @@ def main():
             "html": to_html((ROOT / "data" / "analyses" / a["fichier"]).read_text(encoding="utf-8")),
         })
     analyses.sort(key=lambda a: a["date_mise_a_jour"] or a["date_publication"], reverse=True)
+    # Idées (couche 3) : fiches rédigées et notées selon une grille publique
+    villes_by = {v["id"]: v for v in d["villes"]}
+    titres_a = {a["id"]: a["titre"] for a in analyses}
+    idees = []
+    for i in d["idees"]:
+        if i["publie"] is not True:
+            continue
+        notes = {k: i["note_" + k] for k in ("demande", "concurrence", "faisabilite", "financement")}
+        idees.append({
+            "id": i["id"], "titre": i["titre"], "accroche": i["accroche"],
+            "secteur_id": i["secteur_id"], "secteur": secteurs[i["secteur_id"]]["libelle"],
+            "villes": [{"id": v, "nom": villes_by[v]["nom"], "region": villes_by[v]["region"]} for v in i["ville_ids"]],
+            "clientele": i["clientele"], "modele_economique": i["modele_economique"],
+            "budget_demarrage": i["budget_demarrage"], "difficulte": i["difficulte"],
+            "notes": notes, "note_globale": round(sum(notes.values()) / 4, 1),
+            "startups": [{"id": x, "nom": names[x]} for x in i["startup_ids"] if x in names],
+            "analyses": [{"id": x, "titre": titres_a[x]} for x in i["analyse_ids"] if x in titres_a],
+            "auteur": i["auteur"], "date_publication": i["date_publication"], "date_mise_a_jour": i["date_mise_a_jour"],
+            "niveau_confiance": i["niveau_confiance"], "demo": i["demo"], "sources": srcs(i["source_ids"]),
+            "html": to_html((ROOT / "data" / "idees" / i["fichier"]).read_text(encoding="utf-8")),
+        })
+    idees.sort(key=lambda i: i["date_publication"], reverse=True)
+
     for s in startups:
         s["analyses"] = [{"id": a["id"], "titre": a["titre"]} for a in analyses if any(x["id"] == s["id"] for x in a["startups"])]
+        s["idees"] = [{"id": i["id"], "titre": i["titre"]} for i in idees if any(x["id"] == s["id"] for x in i["startups"])]
 
     out = {
         "genere_le": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         "date_reference": t.isoformat(),
         "version_schema": schema["version"],
-        "contient_demo": any(s["demo"] for s in startups) or any(a["demo"] for a in analyses),
+        "contient_demo": any(s["demo"] for s in startups) or any(a["demo"] for a in analyses) or any(i["demo"] for i in idees),
         "definitions": schema["enums"],
         "secteurs": [{"id": s["id"], "libelle": s["libelle"], "description": s["description"] or ""} for s in d["secteurs"]],
         "villes": [{"id": v["id"], "nom": v["nom"], "region": v["region"]} for v in d["villes"]],
@@ -179,6 +203,7 @@ def main():
         "financements": all_rounds,
         "evenements": all_events,
         "analyses": analyses,
+        "idees": idees,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     # Logos des fiches publiées, copiés à côté du registre
@@ -189,7 +214,7 @@ def main():
         if s["logo"]:
             shutil.copy2(ROOT / s["logo"], logos / s["logo"].rsplit("/", 1)[1])
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"{OUT.relative_to(ROOT)} : {len(startups)} fiches publiées, {len(all_rounds)} financements, {len(all_events)} événements, {len(analyses)} analyse(s).")
+    print(f"{OUT.relative_to(ROOT)} : {len(startups)} fiches publiées, {len(all_rounds)} financements, {len(all_events)} événements, {len(analyses)} analyse(s), {len(idees)} idée(s).")
 
 
 if __name__ == "__main__":

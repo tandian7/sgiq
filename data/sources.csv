@@ -36,3 +36,5 @@ src-tinkisso-levee,communique,Annonce d’ouverture du tour seed,https://example
 src-fonio-levee,entretien,Entretien avec le fondateur sur le tour pré-seed,,,,2026-10-28,,true
 src-analyse-agri-1,communique,Appel à projets pour la transformation agricole en Guinée,https://example.org/demo/src-analyse-agri-1,Bailleur fictif,2026-09-15,2026-12-01,,true
 src-analyse-agri-2,presse,Article sur les pertes post-récolte dans les régions agricoles,https://example.org/demo/src-analyse-agri-2,Média fictif,2026-10-02,2026-12-01,,true
+src-idee-sante-1,presse,Enquête sur les ruptures de stock dans les pharmacies privées,https://example.org/demo/src-idee-sante-1,Média fictif,2026-08-20,2026-12-01,,true
+src-idee-logistique-1,communique,Programme d'appui au commerce entre villes secondaires,https://example.org/demo/src-idee-logistique-1,Bailleur fictif,2026-06-10,2026-12-01,,true
