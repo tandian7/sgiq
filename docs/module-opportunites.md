@@ -10,7 +10,11 @@ Les analyses forment la troisième couche de l'observatoire, après le registre 
 - Contrôles automatiques : source externe obligatoire, fichier présent, aucune fiche non publiée citée.
 - Pages Analyses et page de chaque analyse, avec auteur, date, niveau de confiance, fiches citées, sources et signalement d'erreur.
 - Indicateurs par secteur (actives, arrêts, financements, montants, création la plus récente), calculés par `scripts/build.py`.
-- Page « Trouver une idée » : recherche par mot-clé, secteur et région, qui affiche le secteur en chiffres, des signaux calculés (secteur peu couvert, arrêts, financements sans startups), les régions sans startup active, les financeurs présents, les analyses et les startups existantes. Version sans IA, dans le navigateur. Une version conversationnelle avec IA demandera un serveur et une API.
+- Rubrique **Idées** (inspirée d'IdeaBrowser) : table `idees`, fiches Markdown dans `data/idees/`, catalogue avec recherche, filtres (secteur, budget, clientèle) et tri, idée de la semaine sur l'accueil, fiche détaillée avec notes, caractéristiques et état du secteur dans le registre. Grille de notation publiée dans la méthodologie.
+
+## Rédiger une idée
+
+Structure de la fiche : le problème, l'idée, pourquoi maintenant (signaux sourcés), ce qui existe déjà (liens vers les fiches du registre), modèle économique, pourquoi ces notes, premiers pas, risques. Chaque note de 1 à 5 est justifiée dans la section « Pourquoi ces notes » selon la grille de la méthodologie. Le budget est un ordre de grandeur, jamais présenté comme une donnée.
 
 ## Rédiger une analyse
 

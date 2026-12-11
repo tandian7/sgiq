@@ -105,6 +105,7 @@ def check_refs(schema: dict, data: dict, rep: Report):
 
 
 ANALYSES_DIR = ROOT / "data" / "analyses"
+IDEES_DIR = ROOT / "data" / "idees"
 LOGO_DIR = ROOT / "data" / "logos"
 LOGO_EXT = (".svg", ".png", ".webp")
 LOGO_MAX = 200 * 1024
@@ -205,6 +206,29 @@ def check_rules(data: dict, ids: dict, rep: Report, strict: bool):
         if a["date_mise_a_jour"] and a["date_publication"] and a["date_mise_a_jour"] < a["date_publication"]:
             rep.err(where, "date_mise_a_jour antérieure à la date de publication")
         if strict and a["demo"] is True:
+            rep.err(where, "ligne de démonstration interdite en mode strict")
+
+    published_a = {a["id"] for a in data["analyses"] if a["publie"] is True}
+    for idee in data["idees"]:
+        where = f"idees/{idee['id']}"
+        name = idee["fichier"] or ""
+        if "/" in name or "\\" in name or not name.endswith(".md"):
+            rep.err(where, f"fichier « {name} » : nom de fichier Markdown simple attendu (.md)")
+        elif not (IDEES_DIR / name).is_file():
+            rep.err(where, f"fichier « {name} » introuvable dans data/idees/")
+        if not idee["source_ids"]:
+            rep.err(where, "idée sans source externe")
+        for k in ("note_demande", "note_concurrence", "note_faisabilite", "note_financement"):
+            if isinstance(idee[k], int) and not 1 <= idee[k] <= 5:
+                rep.err(where, f"« {k} » doit être compris entre 1 et 5")
+        if idee["publie"] is True:
+            for sid in idee["startup_ids"]:
+                if sid not in published:
+                    rep.err(where, f"idée publiée qui cite la fiche non publiée « {sid} »")
+            for aid in idee["analyse_ids"]:
+                if aid not in published_a:
+                    rep.err(where, f"idée publiée qui cite l'analyse non publiée « {aid} »")
+        if strict and idee["demo"] is True:
             rep.err(where, "ligne de démonstration interdite en mode strict")
 
     for e in data["evenements"]:

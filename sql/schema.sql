@@ -1,6 +1,6 @@
 -- Schéma PostgreSQL du référentiel StartupGuineeIQ (cible : Supabase).
 -- Fichier généré par scripts/gen_docs.py depuis schema/tables.json. Ne pas modifier à la main.
--- Version du schéma : 0.3.0
+-- Version du schéma : 0.4.0
 
 begin;
 
@@ -15,6 +15,10 @@ create type statut_financement_operation as enum ('documente', 'en_cours_declare
 create type type_organisation as enum ('investisseur', 'incubateur', 'programme', 'entreprise', 'institution');
 create type methode_verification as enum ('entretien', 'verification_en_ligne', 'registre', 'tiers', 'visite');
 create type type_analyse as enum ('note_sectorielle', 'opportunite', 'panorama');
+create type modele_economique as enum ('vente', 'abonnement', 'commission', 'service', 'mixte');
+create type clientele as enum ('b2c', 'b2b', 'b2g', 'mixte');
+create type budget_demarrage as enum ('moins_5k', '5k_25k', '25k_100k', 'plus_100k');
+create type difficulte as enum ('faible', 'moyenne', 'elevee');
 
 -- Référentiel des secteurs d'activité.
 create table secteurs (
@@ -298,6 +302,52 @@ comment on column analyses.niveau_confiance is 'Solidité des preuves qui soutie
 comment on column analyses.publie is 'true si l''analyse est visible sur le site.';
 comment on column analyses.demo is 'true si la ligne est fictive.';
 
+-- Idées d'entreprise publiées par l'observatoire : un besoin documenté en Guinée et une façon d'y répondre. Chaque idée est notée selon une grille publique, signée et datée. Le texte est dans data/idees/<fichier>.
+create table idees (
+  id text primary key check (id ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  titre text not null,
+  accroche text not null,
+  fichier text not null,
+  secteur_id text references secteurs(id) not null,
+  clientele clientele not null,
+  modele_economique modele_economique not null,
+  budget_demarrage budget_demarrage not null,
+  difficulte difficulte not null,
+  note_demande integer not null,
+  note_concurrence integer not null,
+  note_faisabilite integer not null,
+  note_financement integer not null,
+  auteur text not null,
+  date_publication date not null,
+  date_mise_a_jour date,
+  niveau_confiance niveau_confiance not null,
+  publie boolean not null,
+  demo boolean not null,
+  cree_le timestamptz not null default now(),
+  modifie_le timestamptz not null default now()
+);
+
+comment on table idees is 'Idées d''entreprise publiées par l''observatoire : un besoin documenté en Guinée et une façon d''y répondre. Chaque idée est notée selon une grille publique, signée et datée. Le texte est dans data/idees/<fichier>.';
+comment on column idees.id is 'Identifiant stable (kebab-case), utilisé dans l''adresse de la page.';
+comment on column idees.titre is 'Nom court de l''idée.';
+comment on column idees.accroche is 'L''idée en une phrase : le problème et la réponse.';
+comment on column idees.fichier is 'Nom du fichier Markdown de la fiche, dans data/idees/.';
+comment on column idees.secteur_id is 'Secteur principal.';
+comment on column idees.clientele is 'Type de clients visés.';
+comment on column idees.modele_economique is 'Source de revenus principale.';
+comment on column idees.budget_demarrage is 'Ordre de grandeur pour tester l''idée. C''est une estimation, pas une donnée.';
+comment on column idees.difficulte is 'Difficulté de lancement.';
+comment on column idees.note_demande is 'Preuves de demande, de 1 à 5.';
+comment on column idees.note_concurrence is 'Espace laissé par la concurrence, de 1 (saturé) à 5 (vide).';
+comment on column idees.note_faisabilite is 'Facilité à lancer avec des moyens locaux, de 1 à 5.';
+comment on column idees.note_financement is 'Financements accessibles (subventions, programmes, investisseurs), de 1 à 5.';
+comment on column idees.auteur is 'Signature de la fiche.';
+comment on column idees.date_publication is 'Date de publication. La plus récente est mise en avant sur l''accueil.';
+comment on column idees.date_mise_a_jour is 'Date de la dernière mise à jour.';
+comment on column idees.niveau_confiance is 'Solidité des preuves qui soutiennent l''idée.';
+comment on column idees.publie is 'true si l''idée est visible sur le site.';
+comment on column idees.demo is 'true si la ligne est fictive.';
+
 -- Sources des informations générales, séparées par ';'.
 create table startups_sources (
   startup_id text not null references startups(id) on delete cascade,
@@ -377,5 +427,37 @@ create table analyses_sources (
   primary key (analyse_id, source_id)
 );
 comment on table analyses_sources is 'Sources externes utilisées. Les faits tirés du registre renvoient aux fiches.';
+
+-- Villes ou régions où l'idée est la plus pertinente, séparées par ';'. Vide = tout le pays.
+create table idees_villes (
+  idee_id text not null references idees(id) on delete cascade,
+  ville_id text not null references villes(id),
+  primary key (idee_id, ville_id)
+);
+comment on table idees_villes is 'Villes ou régions où l''idée est la plus pertinente, séparées par '';''. Vide = tout le pays.';
+
+-- Startups du registre actives sur le sujet ou dont l'histoire éclaire l'idée.
+create table idees_startups (
+  idee_id text not null references idees(id) on delete cascade,
+  startup_id text not null references startups(id),
+  primary key (idee_id, startup_id)
+);
+comment on table idees_startups is 'Startups du registre actives sur le sujet ou dont l''histoire éclaire l''idée.';
+
+-- Analyses de l'observatoire sur lesquelles l'idée s'appuie.
+create table idees_analyses (
+  idee_id text not null references idees(id) on delete cascade,
+  analyse_id text not null references analyses(id),
+  primary key (idee_id, analyse_id)
+);
+comment on table idees_analyses is 'Analyses de l''observatoire sur lesquelles l''idée s''appuie.';
+
+-- Sources externes qui documentent le besoin.
+create table idees_sources (
+  idee_id text not null references idees(id) on delete cascade,
+  source_id text not null references sources(id),
+  primary key (idee_id, source_id)
+);
+comment on table idees_sources is 'Sources externes qui documentent le besoin.';
 
 commit;

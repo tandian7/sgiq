@@ -2,7 +2,7 @@
 
 > Fichier généré par `scripts/gen_docs.py` depuis `schema/tables.json`. Ne pas modifier à la main.
 
-Version du schéma : **0.3.0**
+Version du schéma : **0.4.0**
 
 Modèle de données de l'observatoire StartupGuineeIQ : le référentiel des faits (startups, financements, vérifications) et les analyses publiées à partir de ce référentiel. Source unique : la validation (scripts/validate.py), le dictionnaire (docs/dictionnaire-donnees.md) et le schéma PostgreSQL (sql/schema.sql) sont générés à partir de ce fichier.
 
@@ -19,6 +19,7 @@ Modèle de données de l'observatoire StartupGuineeIQ : le référentiel des fai
 - [`verifications`](#verifications) : Journal des vérifications. Une ligne par vérification, jamais modifiée après coup.
 - [`evenements`](#evenements) : Historique public des changements de statut (détection, confirmation, interruption, fermeture, levée). Alimente Watch.
 - [`analyses`](#analyses) : Analyses publiées par l'observatoire. Une analyse interprète les faits du référentiel et des sources publiques ; elle est signée, datée et sépare les faits des hypothèses. Le texte est dans data/analyses/<fichier>.
+- [`idees`](#idees) : Idées d'entreprise publiées par l'observatoire : un besoin documenté en Guinée et une façon d'y répondre. Chaque idée est notée selon une grille publique, signée et datée. Le texte est dans data/idees/<fichier>.
 
 ## secteurs
 
@@ -228,6 +229,38 @@ Fichier : `data/analyses.csv`
 | `publie` | booléen | oui | true si l'analyse est visible sur le site. |
 | `demo` | booléen | oui | true si la ligne est fictive. |
 
+## idees
+
+Idées d'entreprise publiées par l'observatoire : un besoin documenté en Guinée et une façon d'y répondre. Chaque idée est notée selon une grille publique, signée et datée. Le texte est dans data/idees/<fichier>.
+
+Fichier : `data/idees.csv`
+
+| Champ | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | identifiant | oui | Identifiant stable (kebab-case), utilisé dans l'adresse de la page. |
+| `titre` | texte | oui | Nom court de l'idée. |
+| `accroche` | texte | oui | L'idée en une phrase : le problème et la réponse. |
+| `fichier` | texte | oui | Nom du fichier Markdown de la fiche, dans data/idees/. |
+| `secteur_id` | référence → [`secteurs`](#secteurs) | oui | Secteur principal. |
+| `ville_ids` | liste de références → [`villes`](#villes) | non | Villes ou régions où l'idée est la plus pertinente, séparées par ';'. Vide = tout le pays. |
+| `clientele` | liste [`clientele`](#liste-clientele) | oui | Type de clients visés. |
+| `modele_economique` | liste [`modele_economique`](#liste-modele-economique) | oui | Source de revenus principale. |
+| `budget_demarrage` | liste [`budget_demarrage`](#liste-budget-demarrage) | oui | Ordre de grandeur pour tester l'idée. C'est une estimation, pas une donnée. |
+| `difficulte` | liste [`difficulte`](#liste-difficulte) | oui | Difficulté de lancement. |
+| `note_demande` | entier | oui | Preuves de demande, de 1 à 5. |
+| `note_concurrence` | entier | oui | Espace laissé par la concurrence, de 1 (saturé) à 5 (vide). |
+| `note_faisabilite` | entier | oui | Facilité à lancer avec des moyens locaux, de 1 à 5. |
+| `note_financement` | entier | oui | Financements accessibles (subventions, programmes, investisseurs), de 1 à 5. |
+| `startup_ids` | liste de références → [`startups`](#startups) | non | Startups du registre actives sur le sujet ou dont l'histoire éclaire l'idée. |
+| `analyse_ids` | liste de références → [`analyses`](#analyses) | non | Analyses de l'observatoire sur lesquelles l'idée s'appuie. |
+| `source_ids` | liste de références → [`sources`](#sources) | oui | Sources externes qui documentent le besoin. |
+| `auteur` | texte | oui | Signature de la fiche. |
+| `date_publication` | date | oui | Date de publication. La plus récente est mise en avant sur l'accueil. |
+| `date_mise_a_jour` | date | non | Date de la dernière mise à jour. |
+| `niveau_confiance` | liste [`niveau_confiance`](#liste-niveau-confiance) | oui | Solidité des preuves qui soutiennent l'idée. |
+| `publie` | booléen | oui | true si l'idée est visible sur le site. |
+| `demo` | booléen | oui | true si la ligne est fictive. |
+
 ## Listes de valeurs
 
 ### Liste categorie
@@ -333,6 +366,42 @@ Fichier : `data/analyses.csv`
 | `opportunite` | Besoin identifié par des signaux sourcés et peu couvert par les startups recensées. Ce n'est ni une recommandation ni un conseil d'investissement. |
 | `panorama` | Vue d'ensemble de l'écosystème sur une période (trimestre, année). |
 
+### Liste modele_economique
+
+| Valeur | Définition |
+|---|---|
+| `vente` | Vente de produits ou d'équipements. |
+| `abonnement` | Paiement récurrent pour un service ou un logiciel. |
+| `commission` | Prélèvement sur des transactions mises en relation. |
+| `service` | Prestation facturée à l'acte ou au forfait. |
+| `mixte` | Plusieurs sources de revenus combinées. |
+
+### Liste clientele
+
+| Valeur | Définition |
+|---|---|
+| `b2c` | Particuliers. |
+| `b2b` | Entreprises, commerçants, coopératives. |
+| `b2g` | Administrations, collectivités, établissements publics. |
+| `mixte` | Plusieurs types de clients. |
+
+### Liste budget_demarrage
+
+| Valeur | Définition |
+|---|---|
+| `moins_5k` | Moins de 5 000 dollars US pour tester l'idée. |
+| `5k_25k` | De 5 000 à 25 000 dollars US. |
+| `25k_100k` | De 25 000 à 100 000 dollars US. |
+| `plus_100k` | Plus de 100 000 dollars US. |
+
+### Liste difficulte
+
+| Valeur | Définition |
+|---|---|
+| `faible` | Lancement possible seul ou à deux, sans technologie complexe ni autorisation particulière. |
+| `moyenne` | Demande une équipe, un produit à construire ou des partenaires clés. |
+| `elevee` | Demande des capitaux importants, une technologie avancée ou des autorisations réglementaires. |
+
 ## Règles de validation
 
 Contrôlées par `scripts/validate.py` à chaque modification.
@@ -352,6 +421,8 @@ Contrôlées par `scripts/validate.py` à chaque modification.
 13. Deux startups au nom très proche déclenchent un avertissement de doublon possible.
 14. Une analyse a au moins une source externe et son fichier Markdown existe dans data/analyses/.
 15. Une analyse publiée ne cite que des startups dont la fiche est publiée.
+16. Une idée a au moins une source externe, son fichier Markdown existe dans data/idees/ et ses quatre notes sont comprises entre 1 et 5.
+17. Une idée publiée ne cite que des startups publiées et des analyses publiées.
 
 ## Conventions CSV
 

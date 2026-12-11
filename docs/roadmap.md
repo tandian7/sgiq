@@ -81,6 +81,7 @@ L'infrastructure est en place (table `analyses`, pages Analyses, indicateurs par
 
 - [ ] Veille automatique des sources publiques (presse économique, bailleurs, appels à projets, marchés publics)
 - [ ] Première note sectorielle réelle, puis une publication par semaine ou par quinzaine
+- [ ] Une idée d'entreprise réelle par semaine (idée de la semaine), notée selon la grille publique
 - [ ] Diffusion sur @StartupGuineeIQ
 - [ ] Mesurer qui réagit (entrepreneurs, diaspora, incubateurs, bailleurs) avant toute offre payante
 - [ ] Décider de la signature des analyses (pseudonyme éditorial ou nom) avant de solliciter des institutions

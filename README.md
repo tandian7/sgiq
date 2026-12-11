@@ -6,7 +6,7 @@ Observatoire indépendant de l'écosystème startup guinéen. Trois couches, tou
 2. **Les indicateurs** : des calculs automatiques sur ces faits, par secteur et dans le temps, sans interprétation.
 3. **Les analyses** : des lectures signées et datées (état d'un secteur, besoins peu couverts) qui séparent toujours les faits des hypothèses.
 
-La page **Trouver une idée** croise ces trois couches pour un domaine, un mot-clé ou une région : secteur en chiffres, régions sans startup active, financeurs déjà présents, analyses et startups existantes. Tout est calculé dans le navigateur, sans IA ni serveur.
+La rubrique **Idées** publie, à la manière d'IdeaBrowser, des idées d'entreprise adaptées à la Guinée : problème, solution, pourquoi maintenant, ce qui existe déjà (fiches du registre), modèle économique, budget pour tester, premiers pas, risques, et quatre notes justifiées (demande, concurrence, faisabilité, financement). La plus récente est mise en avant sur l'accueil.
 
 Site : https://lansanacisse.github.io/sgiq/
 
@@ -26,7 +26,7 @@ python -m http.server -d site 8000  # http://localhost:8000
 
 Les données sont des fichiers CSV dans `data/`. Leur format est décrit dans le [dictionnaire de données](docs/dictionnaire-donnees.md).
 
-Les analyses sont déclarées dans `data/analyses.csv` et leur texte est un fichier Markdown dans `data/analyses/` (titres `##`, listes, liens, citations `>` pour signaler une interprétation). Voir le [module Analyses](docs/module-opportunites.md).
+Les idées sont déclarées dans `data/idees.csv` (secteur, villes, clientèle, modèle, budget, difficulté, notes de 1 à 5) et leur fiche est un fichier Markdown dans `data/idees/`. Les analyses sont déclarées dans `data/analyses.csv` et leur texte est un fichier Markdown dans `data/analyses/` (titres `##`, listes, liens, citations `>` pour signaler une interprétation). Voir le [module Analyses](docs/module-opportunites.md).
 
 1. Modifier les CSV en suivant le [protocole de vérification](docs/protocole-verification.md).
 2. Vérifier que `python scripts/validate.py` affiche 0 erreur.
