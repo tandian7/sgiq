@@ -53,7 +53,8 @@ function sgLegal(ext) {
    <li>Aucun cookie, aucun traceur, aucune mesure d’audience, aucune publicité (voir la ${link('cookies', 'gestion des cookies')}).</li>
    <li>Aucune revente ni cession de données.</li>
    <li>L’assistant du registre fonctionne entièrement dans votre navigateur : vos questions ne sont ni envoyées ni conservées.</li>
-   <li>Aucun appel à un service tiers pour afficher le site.</li>
+   <li>La recherche d’idées par IA (page Idées, si elle est activée) envoie le texte que vous saisissez à une fonction hébergée par Supabase, qui le transmet au service d’IA d’Anthropic pour produire la réponse. L’éditeur ne conserve ni le texte ni la réponse. N’y indiquez aucune information personnelle.</li>
+   <li>Aucun appel à un service tiers pour afficher le site. Seule la recherche par IA, quand vous l’utilisez, contacte un service externe.</li>
   </ul>
   <h2>Vos droits</h2>
   <p>Vous disposez d’un droit d’accès, de rectification, d’effacement, de limitation et d’opposition sur les données qui vous concernent. Pour les exercer, écrivez à ${mail} en précisant la fiche concernée. Une réponse vous sera apportée dans un délai d’un mois.</p>

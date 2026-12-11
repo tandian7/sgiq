@@ -4,6 +4,8 @@
 {
 /* Dépôt GitHub : fixé à la publication par le workflow (balise sg-repo) */
 const REPO = document.querySelector('meta[name="sg-repo"]')?.content || 'lansanacisse/sgiq';
+/* Adresse de la fonction de recherche par IA (supabase/functions/idees-ia), fixée à la publication. Vide : la zone n'apparaît pas. */
+const IA_URL = document.querySelector('meta[name="sg-ia"]')?.content || '';
 const ISSUE = (template, title, body) => `https://github.com/${REPO}/issues/new?template=${template}&title=${encodeURIComponent(title)}${body ? '&body=' + encodeURIComponent(body) : ''}`;
 
 const L = {
@@ -340,6 +342,13 @@ function idees() {
   const secs = D.secteurs.filter(x => I.some(i => i.secteur_id === x.id));
   view.innerHTML = `<div class="stack">
   <div><h1 tabindex="-1">Idées d’entreprise en Guinée</h1><p class="intro">Des besoins documentés et une façon d’y répondre. Chaque idée s’appuie sur des sources publiques et sur le registre, et elle est notée selon une <a href="#methodologie-idees">grille publique</a> : demande, concurrence, faisabilité, financement.</p></div>
+  ${IA_URL ? `<form class="panel ia" id="ia-form">
+   <label for="ia-q"><b>Décrivez-vous, l’IA cherche pour vous</b><span class="small mute">Vos compétences, votre ville, votre budget, ce qui vous intéresse.</span></label>
+   <textarea id="ia-q" rows="3" maxlength="600" placeholder="Ex. : Je suis infirmière à Kankan, j’ai environ 3 000 dollars et je voudrais lancer une activité dans la santé.">${esc(ist.ia || '')}</textarea>
+   <div class="ia-foot"><span class="small mute">Votre texte est envoyé à un service d’IA pour la réponse, sans être conservé. N’y mettez ni nom ni information personnelle.</span><button type="submit" class="btn primary" id="ia-go">Trouver des idées</button></div>
+  </form>
+  <div id="ia-res" class="stack" aria-live="polite"></div>
+  <h2>Parcourir le catalogue</h2>` : ''}
   <div class="filters ifilters" role="search">
    <label class="field grow">${searchIco}<span class="sr">Rechercher une idée</span><input id="iq" type="search" placeholder="Rechercher : élevage, paiement, école, Labé…" value="${esc(ist.q)}" autocomplete="off"></label>
    <label class="field"><span class="label">Secteur</span><select data-ik="secteur"><option value="">Tous les secteurs</option>${secs.map(x => `<option value="${esc(x.id)}"${ist.secteur === x.id ? ' selected' : ''}>${esc(x.libelle)}</option>`).join('')}</select>${chev}</label>
@@ -355,7 +364,37 @@ function idees() {
   view.querySelector('select[data-ik="budget"]').innerHTML = `<option value="">Tous les budgets</option>` + Object.keys(D.definitions.budget_demarrage).map(v => `<option value="${esc(v)}"${ist.budget === v ? ' selected' : ''}>${esc(lab('budget_demarrage', v))}</option>`).join('');
   document.getElementById('iq').addEventListener('input', e => { ist.q = e.target.value; ideesList(); });
   view.querySelectorAll('select[data-ik]').forEach(sel => sel.addEventListener('change', e => { ist[e.target.dataset.ik] = e.target.value; ideesList(); }));
+  const form = document.getElementById('ia-form');
+  if (form) {
+    form.addEventListener('submit', e => { e.preventDefault(); iaAsk(); });
+    document.getElementById('ia-q').addEventListener('input', e => { ist.ia = e.target.value; });
+    if (ist.iaHtml) document.getElementById('ia-res').innerHTML = ist.iaHtml;
+  }
   ideesList();
+}
+/* Recherche par IA : la fonction ne renvoie que des identifiants d'idées et de secteurs vérifiés ; tout le reste est affiché comme texte */
+async function iaAsk() {
+  const q = (ist.ia || '').trim(), out = document.getElementById('ia-res'), btn = document.getElementById('ia-go');
+  if (q.length < 10) { out.innerHTML = '<p class="small">Décrivez votre profil ou votre projet en une ou deux phrases.</p>'; return; }
+  btn.disabled = true; btn.textContent = 'Recherche…';
+  out.innerHTML = '<p class="mute" role="status">L’IA compare votre profil au catalogue et aux données du registre…</p>';
+  try {
+    const r = await fetch(IA_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erreur || 'La recherche n’a pas abouti.');
+    const sec = id => (D.secteurs.find(x => x.id === id) || {}).libelle;
+    const ideas = j.idees.map(x => ({ i: D.idees.find(d => d.id === x.id), raison: x.raison })).filter(x => x.i);
+    let html = j.message ? `<p class="lead-s">${esc(j.message)}</p>` : '';
+    if (ideas.length) html += `<section class="stack"><h2>Idées du catalogue pour vous</h2><ul class="entries ideas">${ideas.map(x => ideeCard(x.i).replace('</a></li>', `<p class="why"><b>Pourquoi pour vous :</b> ${esc(x.raison)}</p></a></li>`)).join('')}</ul></section>`;
+    if (j.pistes.length) html += `<section class="stack"><div><h2>Pistes à explorer</h2><p class="ia-warn">Pistes générées par l’IA à partir des chiffres du registre. Elles n’ont pas été vérifiées ni notées par l’observatoire.</p></div>
+      <ul class="entries">${j.pistes.map(p => `<li><div class="entry"><div class="flags">${p.secteur ? flag(sec(p.secteur), 'fl-neu') : ''}${flag('Générée par IA', 'fl-warn')}</div><h2>${esc(p.titre)}</h2><p class="entry-desc">${esc(p.description)}</p>
+       ${p.appui ? `<p class="small"><b>Ce que montrent les données :</b> ${esc(p.appui)}</p>` : ''}${p.a_verifier ? `<p class="small"><b>À vérifier :</b> ${esc(p.a_verifier)}</p>` : ''}
+       ${p.secteur ? `<p class="entry-foot"><a href="#idees" data-iasec="${esc(p.secteur)}">Voir les idées du secteur</a></p>` : ''}</div></li>`).join('')}</ul></section>`;
+    if (!ideas.length && !j.pistes.length && !j.message) html = '<p class="empty">Aucune idée ne correspond pour l’instant. Essayez de préciser votre ville, votre budget ou vos compétences.</p>';
+    out.innerHTML = ist.iaHtml = html;
+  } catch (err) {
+    out.innerHTML = `<p class="empty">${esc(err.message)}</p>`;
+  } finally { btn.disabled = false; btn.textContent = 'Trouver des idées'; }
 }
 function ideesList() {
   const words = fold(ist.q).split(/[^a-z0-9]+/).filter(w => w.length > 2);
@@ -541,6 +580,8 @@ function route() {
 }
 
 document.addEventListener('click', e => {
+  const s = e.target.closest('[data-iasec]');
+  if (s) { e.preventDefault(); ist.secteur = s.dataset.iasec; const sel = view.querySelector('select[data-ik="secteur"]'); if (sel) { sel.value = ist.secteur; ideesList(); document.getElementById('ilist').scrollIntoView({ behavior: 'smooth' }); } return; }
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.statut !== undefined) { st.statut = b.dataset.statut; list(); }
   else if (b.dataset.fetat !== undefined) { st.fetat = b.dataset.fetat; rounds(); }

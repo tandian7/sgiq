@@ -35,6 +35,13 @@ jobs:
           NAME="${GITHUB_REPOSITORY#*/}"
           sed -i "s#https://lansanacisse.github.io/sgiq/#https://${OWNER}.github.io/${NAME}/#g; s#name=\"sg-repo\" content=\"[^\"]*\"#name=\"sg-repo\" content=\"${GITHUB_REPOSITORY}\"#" site/index.html
           grep -E 'og:url|sg-repo' site/index.html
+      - name: Adresse de la recherche par IA (variable du dépôt SG_IA_URL ; vide = zone masquée)
+        env:
+          SG_IA_URL: ${{ vars.SG_IA_URL }}
+        run: |
+          case "$SG_IA_URL" in ""|https://*) ;; *) echo "SG_IA_URL doit commencer par https://"; exit 1;; esac
+          sed -i "s#name=\"sg-ia\" content=\"[^\"]*\"#name=\"sg-ia\" content=\"${SG_IA_URL}\"#" site/index.html
+          grep 'sg-ia' site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
