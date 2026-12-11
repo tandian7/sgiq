@@ -2,9 +2,9 @@
 
 > Fichier généré par `scripts/gen_docs.py` depuis `schema/tables.json`. Ne pas modifier à la main.
 
-Version du schéma : **0.2.0**
+Version du schéma : **0.3.0**
 
-Modèle de données du référentiel StartupGuineeIQ. Source unique : la validation (scripts/validate.py), le dictionnaire (docs/dictionnaire-donnees.md) et le schéma PostgreSQL (sql/schema.sql) sont générés à partir de ce fichier.
+Modèle de données de l'observatoire StartupGuineeIQ : le référentiel des faits (startups, financements, vérifications) et les analyses publiées à partir de ce référentiel. Source unique : la validation (scripts/validate.py), le dictionnaire (docs/dictionnaire-donnees.md) et le schéma PostgreSQL (sql/schema.sql) sont générés à partir de ce fichier.
 
 ## Tables
 
@@ -18,6 +18,7 @@ Modèle de données du référentiel StartupGuineeIQ. Source unique : la validat
 - [`accompagnements`](#accompagnements) : Liens avec l'écosystème : incubation, accélération, programmes, partenariats.
 - [`verifications`](#verifications) : Journal des vérifications. Une ligne par vérification, jamais modifiée après coup.
 - [`evenements`](#evenements) : Historique public des changements de statut (détection, confirmation, interruption, fermeture, levée). Alimente Watch.
+- [`analyses`](#analyses) : Analyses publiées par l'observatoire. Une analyse interprète les faits du référentiel et des sources publiques ; elle est signée, datée et sépare les faits des hypothèses. Le texte est dans data/analyses/<fichier>.
 
 ## secteurs
 
@@ -204,6 +205,29 @@ Fichier : `data/evenements.csv`
 | `source_ids` | liste de références → [`sources`](#sources) | oui | Preuves. |
 | `demo` | booléen | oui | true si la ligne est fictive. |
 
+## analyses
+
+Analyses publiées par l'observatoire. Une analyse interprète les faits du référentiel et des sources publiques ; elle est signée, datée et sépare les faits des hypothèses. Le texte est dans data/analyses/<fichier>.
+
+Fichier : `data/analyses.csv`
+
+| Champ | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | identifiant | oui | Identifiant stable (kebab-case), utilisé dans l'adresse de la page. |
+| `titre` | texte | oui | Titre de l'analyse. |
+| `type_analyse` | liste [`type_analyse`](#liste-type-analyse) | oui | Nature de l'analyse. |
+| `resume` | texte | oui | Conclusion principale, en une ou deux phrases. |
+| `fichier` | texte | oui | Nom du fichier Markdown du texte, dans data/analyses/. |
+| `secteur_ids` | liste de références → [`secteurs`](#secteurs) | non | Secteurs concernés, séparés par ';'. |
+| `startup_ids` | liste de références → [`startups`](#startups) | non | Startups du registre citées, séparées par ';'. |
+| `source_ids` | liste de références → [`sources`](#sources) | oui | Sources externes utilisées. Les faits tirés du registre renvoient aux fiches. |
+| `auteur` | texte | oui | Signature de l'analyse (nom ou pseudonyme éditorial). |
+| `date_publication` | date | oui | Date de publication. |
+| `date_mise_a_jour` | date | non | Date de la dernière mise à jour, si le texte a changé après publication. |
+| `niveau_confiance` | liste [`niveau_confiance`](#liste-niveau-confiance) | oui | Solidité des preuves qui soutiennent la conclusion. |
+| `publie` | booléen | oui | true si l'analyse est visible sur le site. |
+| `demo` | booléen | oui | true si la ligne est fictive. |
+
 ## Listes de valeurs
 
 ### Liste categorie
@@ -301,6 +325,14 @@ Fichier : `data/evenements.csv`
 | `tiers` | Confirmation par un incubateur, investisseur ou partenaire. |
 | `visite` | Visite sur place. |
 
+### Liste type_analyse
+
+| Valeur | Définition |
+|---|---|
+| `note_sectorielle` | État d'un secteur : startups actives, arrêts, financements, acteurs d'appui et signaux de demande. |
+| `opportunite` | Besoin identifié par des signaux sourcés et peu couvert par les startups recensées. Ce n'est ni une recommandation ni un conseil d'investissement. |
+| `panorama` | Vue d'ensemble de l'écosystème sur une période (trimestre, année). |
+
 ## Règles de validation
 
 Contrôlées par `scripts/validate.py` à chaque modification.
@@ -318,6 +350,8 @@ Contrôlées par `scripts/validate.py` à chaque modification.
 11. Une subvention ou un prix a pour tour « non_applicable ».
 12. Une ligne réelle ne cite jamais une ligne de démonstration (demo = true). Les lignes de démonstration disparaissent avant le lancement public (validation --strict).
 13. Deux startups au nom très proche déclenchent un avertissement de doublon possible.
+14. Une analyse a au moins une source externe et son fichier Markdown existe dans data/analyses/.
+15. Une analyse publiée ne cite que des startups dont la fiche est publiée.
 
 ## Conventions CSV
 

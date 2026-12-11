@@ -45,7 +45,7 @@
   }
 
   const link = s => `<a href="#fiche-${esc(s.id)}">${esc(s.nom)}</a>`;
-  const listHtml = (arr, line) => `<ul>${arr.slice(0, MAX).map(x => `<li>${line(x)}</li>`).join('')}</ul>${arr.length > MAX ? `<p class="small mute">Et ${arr.length - MAX} autre${arr.length - MAX > 1 ? 's' : ''} : voir <a href="#explorer">Explorer</a>.</p>` : ''}`;
+  const listHtml = (arr, line) => `<ul>${arr.slice(0, MAX).map(x => `<li>${line(x)}</li>`).join('')}</ul>${arr.length > MAX ? `<p class="small mute">Et ${arr.length - MAX} autre${arr.length - MAX > 1 ? 's' : ''} : voir le <a href="#explorer">registre</a>.</p>` : ''}`;
   const brief = s => `${link(s)} : ${esc(s.secteur)}, ${esc(s.ville)}, ${esc(lab('statut_activite', s.statut_activite).toLowerCase())}`;
 
   function startupCard(s) {
@@ -145,7 +145,7 @@
     const g = G.find(x => x.names.some(n => n.length > 4 && q === n));
     if (g) return `<p><b>${esc(g.title)}</b> : ${esc(g.text)}</p>`;
 
-    return '<p>Je n’ai pas trouvé de réponse dans le registre. Essayez un nom de startup, un secteur, une ville ou un statut, ou parcourez <a href="#explorer">Explorer</a>.</p>';
+    return '<p>Je n’ai pas trouvé de réponse dans le registre. Essayez un nom de startup, un secteur, une ville ou un statut, ou parcourez le <a href="#explorer">registre</a>.</p>';
   }
 
   function say(html, who) {

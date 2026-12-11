@@ -1,6 +1,8 @@
 # Roadmap : six mois, la qualité des données avant les fonctionnalités
 
-Positionnement : **référence**. Priorité : **data**. StartupGuineeIQ est un data product ; le site n'est que l'interface de consultation.
+Positionnement : **observatoire de référence**. Priorité : **data**. StartupGuineeIQ est un data product en trois couches : le registre (faits vérifiés), les indicateurs (calculs sur les faits) et les analyses (interprétations signées). Chaque couche s'appuie sur la précédente et reste séparée des autres à l'écran.
+
+La valeur de l'observatoire vient des analyses, mais leur crédibilité vient du registre. Le registre se constitue à partir de sources publiques (presse, incubateurs, concours, programmes de bailleurs, réseaux professionnels) : il ne dépend pas de la coopération des entreprises. Elles viennent compléter ou revendiquer leur fiche une fois le site visible.
 
 Le suivi opérationnel (tâches, avancement) se fait dans les [issues et jalons GitHub](https://github.com/lansanacisse/sgiq/milestones). Ce document fixe le cap.
 
@@ -58,7 +60,7 @@ En V1, le « back-office » est le dépôt lui-même. Cette phase le rend confor
 - [ ] Dates de vérification et sources visibles sur chaque fiche (déjà en place)
 - [ ] Signalements, corrections et revendications via formulaires (déjà en place)
 - [ ] Nom de domaine
-- [ ] Annonce sur @etudiantguineen
+- [ ] Annonce sur @StartupGuineeIQ
 
 **Livrable :** première version publique de StartupGuineeIQ.
 
@@ -73,9 +75,20 @@ En V1, le « back-office » est le dépôt lui-même. Cette phase le rend confor
 
 **Livrable :** référentiel régulièrement actualisé et exploitable.
 
+## Phase 6 : Analyses (à partir de juin 2027)
+
+L'infrastructure est en place (table `analyses`, pages Analyses, indicateurs par secteur). Cette phase lance la publication réelle, selon les [règles des analyses](module-opportunites.md).
+
+- [ ] Veille automatique des sources publiques (presse économique, bailleurs, appels à projets, marchés publics)
+- [ ] Première note sectorielle réelle, puis une publication par semaine ou par quinzaine
+- [ ] Diffusion sur @StartupGuineeIQ
+- [ ] Mesurer qui réagit (entrepreneurs, diaspora, incubateurs, bailleurs) avant toute offre payante
+- [ ] Décider de la signature des analyses (pseudonyme éditorial ou nom) avant de solliciter des institutions
+
+**Livrable :** un rythme de publication régulier et une audience mesurée.
+
 ## Plus tard
 
-- [Module Opportunités](module-opportunites.md) : à partir du référentiel et d'une veille, identifier les secteurs peu couverts et les besoins sans réponse. Démarre après le lancement public, avec au moins 80 fiches vérifiées.
 - Rubrique Actu : les articles enrichissent les fiches, ils ne sont pas le moteur du produit.
 - API publique et accès partenaires.
 
@@ -99,6 +112,8 @@ Ce sont des cibles de pilotage, pas des résultats à annoncer avant de les avoi
 1. Chercher à afficher 500 startups au lancement : 80 fiches solides valent mieux.
 2. Confondre données publiques et données vérifiées.
 3. Publier des montants sans preuve, ou présenter une subvention comme une levée.
-4. Construire un média avant le référentiel.
+4. Publier des analyses avant d'avoir un référentiel solide : sans faits vérifiés, une analyse n'est qu'une opinion.
 5. Laisser les entreprises modifier librement leur fiche.
 6. Ne pas conserver l'historique.
+7. Mélanger faits et interprétations : une fiche ne contient jamais d'opinion, une analyse ne modifie jamais une fiche.
+8. Publier un chiffre produit par un outil d'IA sans source vérifiée.

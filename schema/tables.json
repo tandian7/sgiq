@@ -1,6 +1,6 @@
 {
-  "version": "0.2.0",
-  "description": "Modèle de données du référentiel StartupGuineeIQ. Source unique : la validation (scripts/validate.py), le dictionnaire (docs/dictionnaire-donnees.md) et le schéma PostgreSQL (sql/schema.sql) sont générés à partir de ce fichier.",
+  "version": "0.3.0",
+  "description": "Modèle de données de l'observatoire StartupGuineeIQ : le référentiel des faits (startups, financements, vérifications) et les analyses publiées à partir de ce référentiel. Source unique : la validation (scripts/validate.py), le dictionnaire (docs/dictionnaire-donnees.md) et le schéma PostgreSQL (sql/schema.sql) sont générés à partir de ce fichier.",
   "enums": {
     "categorie": {
       "startup": "Entreprise innovante avec une activité identifiable et une ambition de croissance reproductible.",
@@ -66,6 +66,11 @@
       "registre": "Consultation d’un registre officiel.",
       "tiers": "Confirmation par un incubateur, investisseur ou partenaire.",
       "visite": "Visite sur place."
+    },
+    "type_analyse": {
+      "note_sectorielle": "État d'un secteur : startups actives, arrêts, financements, acteurs d'appui et signaux de demande.",
+      "opportunite": "Besoin identifié par des signaux sourcés et peu couvert par les startups recensées. Ce n'est ni une recommandation ni un conseil d'investissement.",
+      "panorama": "Vue d'ensemble de l'écosystème sur une période (trimestre, année)."
     }
   },
   "tables": [
@@ -734,6 +739,102 @@
           "description": "true si la ligne est fictive."
         }
       ]
+    },
+    {
+      "name": "analyses",
+      "file": "data/analyses.csv",
+      "description": "Analyses publiées par l'observatoire. Une analyse interprète les faits du référentiel et des sources publiques ; elle est signée, datée et sépare les faits des hypothèses. Le texte est dans data/analyses/<fichier>.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "id",
+          "required": true,
+          "description": "Identifiant stable (kebab-case), utilisé dans l'adresse de la page."
+        },
+        {
+          "name": "titre",
+          "type": "text",
+          "required": true,
+          "description": "Titre de l'analyse."
+        },
+        {
+          "name": "type_analyse",
+          "type": "enum",
+          "enum": "type_analyse",
+          "required": true,
+          "description": "Nature de l'analyse."
+        },
+        {
+          "name": "resume",
+          "type": "text",
+          "required": true,
+          "description": "Conclusion principale, en une ou deux phrases."
+        },
+        {
+          "name": "fichier",
+          "type": "text",
+          "required": true,
+          "description": "Nom du fichier Markdown du texte, dans data/analyses/."
+        },
+        {
+          "name": "secteur_ids",
+          "type": "ref_list",
+          "ref": "secteurs",
+          "required": false,
+          "description": "Secteurs concernés, séparés par ';'."
+        },
+        {
+          "name": "startup_ids",
+          "type": "ref_list",
+          "ref": "startups",
+          "required": false,
+          "description": "Startups du registre citées, séparées par ';'."
+        },
+        {
+          "name": "source_ids",
+          "type": "ref_list",
+          "ref": "sources",
+          "required": true,
+          "description": "Sources externes utilisées. Les faits tirés du registre renvoient aux fiches."
+        },
+        {
+          "name": "auteur",
+          "type": "text",
+          "required": true,
+          "description": "Signature de l'analyse (nom ou pseudonyme éditorial)."
+        },
+        {
+          "name": "date_publication",
+          "type": "date",
+          "required": true,
+          "description": "Date de publication."
+        },
+        {
+          "name": "date_mise_a_jour",
+          "type": "date",
+          "required": false,
+          "description": "Date de la dernière mise à jour, si le texte a changé après publication."
+        },
+        {
+          "name": "niveau_confiance",
+          "type": "enum",
+          "enum": "niveau_confiance",
+          "required": true,
+          "description": "Solidité des preuves qui soutiennent la conclusion."
+        },
+        {
+          "name": "publie",
+          "type": "bool",
+          "required": true,
+          "description": "true si l'analyse est visible sur le site."
+        },
+        {
+          "name": "demo",
+          "type": "bool",
+          "required": true,
+          "description": "true si la ligne est fictive."
+        }
+      ]
     }
   ],
   "rules": [
@@ -749,6 +850,8 @@
     "Un montant de financement est toujours accompagné de sa devise d'origine.",
     "Une subvention ou un prix a pour tour « non_applicable ».",
     "Une ligne réelle ne cite jamais une ligne de démonstration (demo = true). Les lignes de démonstration disparaissent avant le lancement public (validation --strict).",
-    "Deux startups au nom très proche déclenchent un avertissement de doublon possible."
+    "Deux startups au nom très proche déclenchent un avertissement de doublon possible.",
+    "Une analyse a au moins une source externe et son fichier Markdown existe dans data/analyses/.",
+    "Une analyse publiée ne cite que des startups dont la fiche est publiée."
   ]
 }
