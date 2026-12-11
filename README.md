@@ -6,6 +6,8 @@ Observatoire indépendant de l'écosystème startup guinéen. Trois couches, tou
 2. **Les indicateurs** : des calculs automatiques sur ces faits, par secteur et dans le temps, sans interprétation.
 3. **Les analyses** : des lectures signées et datées (état d'un secteur, besoins peu couverts) qui séparent toujours les faits des hypothèses.
 
+La page **Trouver une idée** croise ces trois couches pour un domaine, un mot-clé ou une région : secteur en chiffres, régions sans startup active, financeurs déjà présents, analyses et startups existantes. Tout est calculé dans le navigateur, sans IA ni serveur.
+
 Site : https://lansanacisse.github.io/sgiq/
 
 > Les données actuelles sont fictives (démonstration). Elles seront remplacées par le référentiel réel avant le lancement.

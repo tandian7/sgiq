@@ -10,6 +10,7 @@ Les analyses forment la troisième couche de l'observatoire, après le registre 
 - Contrôles automatiques : source externe obligatoire, fichier présent, aucune fiche non publiée citée.
 - Pages Analyses et page de chaque analyse, avec auteur, date, niveau de confiance, fiches citées, sources et signalement d'erreur.
 - Indicateurs par secteur (actives, arrêts, financements, montants, création la plus récente), calculés par `scripts/build.py`.
+- Page « Trouver une idée » : recherche par mot-clé, secteur et région, qui affiche le secteur en chiffres, des signaux calculés (secteur peu couvert, arrêts, financements sans startups), les régions sans startup active, les financeurs présents, les analyses et les startups existantes. Version sans IA, dans le navigateur. Une version conversationnelle avec IA demandera un serveur et une API.
 
 ## Rédiger une analyse
 
