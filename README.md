@@ -32,6 +32,7 @@ Pour proposer une startup ou signaler une erreur sans toucher aux fichiers : [ou
 - [Protocole de vérification](docs/protocole-verification.md)
 - [Dictionnaire de données](docs/dictionnaire-donnees.md)
 - [Roadmap](docs/roadmap.md)
+- [Module Opportunités (prévu)](docs/module-opportunites.md)
 
 ## Licence
 

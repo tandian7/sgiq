@@ -75,6 +75,7 @@ En V1, le « back-office » est le dépôt lui-même. Cette phase le rend confor
 
 ## Plus tard
 
+- [Module Opportunités](module-opportunites.md) : à partir du référentiel et d'une veille, identifier les secteurs peu couverts et les besoins sans réponse. Démarre après le lancement public, avec au moins 80 fiches vérifiées.
 - Rubrique Actu : les articles enrichissent les fiches, ils ne sont pas le moteur du produit.
 - API publique et accès partenaires.
 
