@@ -104,6 +104,7 @@ def check_refs(schema: dict, data: dict, rep: Report):
     return ids
 
 
+ANALYSES_DIR = ROOT / "data" / "analyses"
 LOGO_DIR = ROOT / "data" / "logos"
 LOGO_EXT = (".svg", ".png", ".webp")
 LOGO_MAX = 200 * 1024
@@ -185,6 +186,25 @@ def check_rules(data: dict, ids: dict, rep: Report, strict: bool):
         if f["montant"] is not None and f["montant_usd"] is None and f["devise"] != "USD":
             rep.warn(where, "montant_usd manquant : l'opération est exclue des totaux")
         if strict and f["demo"] is True:
+            rep.err(where, "ligne de démonstration interdite en mode strict")
+
+    published = {s["id"] for s in data["startups"] if s["publie"] is True}
+    for a in data["analyses"]:
+        where = f"analyses/{a['id']}"
+        name = a["fichier"] or ""
+        if "/" in name or "\\" in name or not name.endswith(".md"):
+            rep.err(where, f"fichier « {name} » : nom de fichier Markdown simple attendu (.md)")
+        elif not (ANALYSES_DIR / name).is_file():
+            rep.err(where, f"fichier « {name} » introuvable dans data/analyses/")
+        if not a["source_ids"]:
+            rep.err(where, "analyse sans source externe")
+        if a["publie"] is True:
+            for sid in a["startup_ids"]:
+                if sid not in published:
+                    rep.err(where, f"analyse publiée qui cite la fiche non publiée « {sid} »")
+        if a["date_mise_a_jour"] and a["date_publication"] and a["date_mise_a_jour"] < a["date_publication"]:
+            rep.err(where, "date_mise_a_jour antérieure à la date de publication")
+        if strict and a["demo"] is True:
             rep.err(where, "ligne de démonstration interdite en mode strict")
 
     for e in data["evenements"]:

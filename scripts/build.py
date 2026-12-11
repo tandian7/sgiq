@@ -1,4 +1,5 @@
-"""Construit site/data/registre.json à partir des CSV : fiches publiées, jointures et indicateurs.
+"""Construit site/data/registre.json à partir des CSV, en trois couches : les faits (fiches publiées et
+jointures), les indicateurs calculés sur ces faits, et les analyses publiées.
 
 Usage : python scripts/build.py
 Lancer validate.py avant : build.py suppose un référentiel valide.
@@ -9,6 +10,7 @@ import json
 import shutil
 from datetime import date, datetime, timezone
 
+from md import to_html
 from sg import FRESHNESS_DAYS, ROOT, load_all, load_schema, today
 
 OUT = ROOT / "site" / "data" / "registre.json"
@@ -126,11 +128,49 @@ def main():
         "par_statut_activite": statuts,
     }
 
+    # Indicateurs par secteur (couche 2) : calculés sur les startups établies publiées, sans interprétation
+    par_secteur = []
+    for sec in d["secteurs"]:
+        ss = [s for s in pub if s["secteur_id"] == sec["id"]]
+        ops = [r for r in documented if any(s["id"] == r["startup_id"] for s in ss)]
+        annees = [s["annee_creation"] for s in ss if s["annee_creation"]]
+        par_secteur.append({
+            "id": sec["id"], "libelle": sec["libelle"], "fiches": len(ss),
+            "actives": sum(1 for s in ss if s["statut_activite"] == "active"),
+            "arrets": sum(1 for s in ss if s["statut_activite"] in ("interrompue", "fermee")),
+            "operations": len(ops),
+            "montant_usd": sum(r["montant_usd"] or 0 for r in ops),
+            "subventions_prix": sum(1 for r in ops if r["type_financement"] in ("subvention", "prix")),
+            "derniere_creation": max(annees) if annees else None,
+        })
+    par_secteur.sort(key=lambda x: (-x["actives"], -x["fiches"], x["libelle"]))
+    indicateurs["par_secteur"] = par_secteur
+    indicateurs["secteurs_couverts"] = sum(1 for x in par_secteur if x["actives"])
+    indicateurs["startups_actives"] = statuts.get("active", 0)
+
+    # Analyses (couche 3) : textes signés et datés, convertis en HTML sûr
+    names = {s["id"]: s["nom"] for s in startups}
+    analyses = []
+    for a in d["analyses"]:
+        if a["publie"] is not True:
+            continue
+        analyses.append({
+            "id": a["id"], "titre": a["titre"], "type_analyse": a["type_analyse"], "resume": a["resume"],
+            "secteurs": [{"id": i, "libelle": secteurs[i]["libelle"]} for i in a["secteur_ids"]],
+            "startups": [{"id": i, "nom": names[i]} for i in a["startup_ids"] if i in names],
+            "auteur": a["auteur"], "date_publication": a["date_publication"], "date_mise_a_jour": a["date_mise_a_jour"],
+            "niveau_confiance": a["niveau_confiance"], "demo": a["demo"], "sources": srcs(a["source_ids"]),
+            "html": to_html((ROOT / "data" / "analyses" / a["fichier"]).read_text(encoding="utf-8")),
+        })
+    analyses.sort(key=lambda a: a["date_mise_a_jour"] or a["date_publication"], reverse=True)
+    for s in startups:
+        s["analyses"] = [{"id": a["id"], "titre": a["titre"]} for a in analyses if any(x["id"] == s["id"] for x in a["startups"])]
+
     out = {
         "genere_le": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         "date_reference": t.isoformat(),
         "version_schema": schema["version"],
-        "contient_demo": any(s["demo"] for s in startups),
+        "contient_demo": any(s["demo"] for s in startups) or any(a["demo"] for a in analyses),
         "definitions": schema["enums"],
         "secteurs": [{"id": s["id"], "libelle": s["libelle"]} for s in d["secteurs"]],
         "villes": [{"id": v["id"], "nom": v["nom"], "region": v["region"]} for v in d["villes"]],
@@ -138,6 +178,7 @@ def main():
         "startups": sorted(startups, key=lambda s: s["nom"].lower()),
         "financements": all_rounds,
         "evenements": all_events,
+        "analyses": analyses,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     # Logos des fiches publiées, copiés à côté du registre
@@ -148,7 +189,7 @@ def main():
         if s["logo"]:
             shutil.copy2(ROOT / s["logo"], logos / s["logo"].rsplit("/", 1)[1])
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"{OUT.relative_to(ROOT)} : {len(startups)} fiches publiées, {len(all_rounds)} financements, {len(all_events)} événements.")
+    print(f"{OUT.relative_to(ROOT)} : {len(startups)} fiches publiées, {len(all_rounds)} financements, {len(all_events)} événements, {len(analyses)} analyse(s).")
 
 
 if __name__ == "__main__":

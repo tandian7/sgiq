@@ -1,7 +1,7 @@
 /* Pages légales de StartupGuineeIQ. L'adresse de contact est définie ici, une seule fois. */
 // Laisser vide tant que l'adresse dédiée n'existe pas : les pages affichent alors une formulation générique.
 const SG_CONTACT = '';
-const SG_LEGAL_UPDATED = '27 novembre 2026';
+const SG_LEGAL_UPDATED = '11 décembre 2026';
 
 const SG_MAIL = SG_CONTACT ? `<a href="mailto:${SG_CONTACT}">${SG_CONTACT}</a>` : 'l’adresse indiquée sur la page <a href="#contact">Contact</a>';
 
@@ -76,7 +76,7 @@ function sgLegal(ext) {
       title: 'Conditions générales d’utilisation',
       html: `
   <h2>Objet</h2>
-  <p>Ces conditions encadrent l’utilisation du site StartupGuineeIQ, registre indépendant des startups guinéennes. En utilisant le site, vous les acceptez.</p>
+  <p>Ces conditions encadrent l’utilisation du site StartupGuineeIQ, observatoire indépendant de l’écosystème startup guinéen. En utilisant le site, vous les acceptez.</p>
   <h2>Accès</h2>
   <p>Le site est accessible gratuitement, sans inscription. L’éditeur peut le modifier, le suspendre ou l’interrompre à tout moment, notamment pour maintenance.</p>
   <h2>Nature des informations</h2>
@@ -91,7 +91,8 @@ function sgLegal(ext) {
    <li>Transmettre de fausses informations ou des signalements délibérément infondés.</li>
   </ul>
   <h2>Responsabilité</h2>
-  <p>L’éditeur s’efforce d’assurer l’exactitude des informations publiées et corrige les erreurs signalées selon la ${link('signalements', 'gestion des signalements')}. Il ne peut être tenu responsable des décisions prises sur la base de ces informations, ni du contenu des sites vers lesquels le registre renvoie.</p>
+  <p>L’éditeur s’efforce d’assurer l’exactitude des informations publiées et corrige les erreurs signalées selon la ${link('signalements', 'gestion des signalements')}. Il ne peut être tenu responsable des décisions prises sur la base de ces informations, ni du contenu des sites vers lesquels le site renvoie.</p>
+  <p>Les analyses sont des interprétations publiées à titre d’information. Elles ne constituent ni une recommandation ni un conseil d’investissement, juridique ou financier.</p>
   <h2>Modification des conditions</h2>
   <p>Ces conditions peuvent évoluer. La date de dernière mise à jour figure en haut de la page.</p>
   <h2>Droit applicable</h2>
@@ -102,7 +103,7 @@ function sgLegal(ext) {
       title: 'Propriété intellectuelle',
       html: `
   <h2>Données et textes du registre : licence CC BY 4.0</h2>
-  <p>Les données du registre (fiches, statuts, financements, vérifications, indicateurs) et les textes rédigés pour le site (méthodologie, définitions) sont publiés sous la licence ${ext('https://creativecommons.org/licenses/by/4.0/deed.fr', 'Creative Commons Attribution 4.0 International (CC BY 4.0)')}.</p>
+  <p>Les données du registre (fiches, statuts, financements, vérifications, indicateurs) et les textes rédigés pour le site (analyses, méthodologie, définitions) sont publiés sous la licence ${ext('https://creativecommons.org/licenses/by/4.0/deed.fr', 'Creative Commons Attribution 4.0 International (CC BY 4.0)')}.</p>
   <p>Vous pouvez les copier, les diffuser, les adapter et les réutiliser, y compris à des fins commerciales, à condition de citer la source, d’indiquer si vous les avez modifiés et de ne pas laisser croire que StartupGuineeIQ approuve votre usage.</p>
   <p>Mention à utiliser : <b>« Source : StartupGuineeIQ, ${SG_SITE}, données consultées le [date] »</b>.</p>
   <h2>Ce qui n’est pas couvert par cette licence</h2>

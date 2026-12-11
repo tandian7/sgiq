@@ -1,6 +1,10 @@
 # StartupGuineeIQ
 
-Intelligence de l'écosystème startup guinéen : un registre indépendant des startups, de leurs financements et de leurs fondateurs. Chaque fiche indique le statut d'activité, sa preuve et la date de la dernière vérification.
+Observatoire indépendant de l'écosystème startup guinéen. Trois couches, toujours séparées :
+
+1. **Le registre** : les faits. Startups, fondateurs, financements et statut d'activité, chaque information avec sa source et sa date de vérification.
+2. **Les indicateurs** : des calculs automatiques sur ces faits, par secteur et dans le temps, sans interprétation.
+3. **Les analyses** : des lectures signées et datées (état d'un secteur, besoins peu couverts) qui séparent toujours les faits des hypothèses.
 
 Site : https://lansanacisse.github.io/sgiq/
 
@@ -20,6 +24,8 @@ python -m http.server -d site 8000  # http://localhost:8000
 
 Les données sont des fichiers CSV dans `data/`. Leur format est décrit dans le [dictionnaire de données](docs/dictionnaire-donnees.md).
 
+Les analyses sont déclarées dans `data/analyses.csv` et leur texte est un fichier Markdown dans `data/analyses/` (titres `##`, listes, liens, citations `>` pour signaler une interprétation). Voir le [module Analyses](docs/module-opportunites.md).
+
 1. Modifier les CSV en suivant le [protocole de vérification](docs/protocole-verification.md).
 2. Vérifier que `python scripts/validate.py` affiche 0 erreur.
 3. Ouvrir une pull request. Une fois fusionnée, le site se met à jour tout seul.
@@ -32,7 +38,7 @@ Pour proposer une startup ou signaler une erreur sans toucher aux fichiers : [ou
 - [Protocole de vérification](docs/protocole-verification.md)
 - [Dictionnaire de données](docs/dictionnaire-donnees.md)
 - [Roadmap](docs/roadmap.md)
-- [Module Opportunités (prévu)](docs/module-opportunites.md)
+- [Analyses : règles et mise en œuvre](docs/module-opportunites.md)
 
 ## Licence
 

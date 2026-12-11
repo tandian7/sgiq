@@ -1,6 +1,6 @@
 -- Schéma PostgreSQL du référentiel StartupGuineeIQ (cible : Supabase).
 -- Fichier généré par scripts/gen_docs.py depuis schema/tables.json. Ne pas modifier à la main.
--- Version du schéma : 0.2.0
+-- Version du schéma : 0.3.0
 
 begin;
 
@@ -14,6 +14,7 @@ create type tour as enum ('pre_seed', 'seed', 'serie_a', 'serie_b', 'serie_c_plu
 create type statut_financement_operation as enum ('documente', 'en_cours_declare');
 create type type_organisation as enum ('investisseur', 'incubateur', 'programme', 'entreprise', 'institution');
 create type methode_verification as enum ('entretien', 'verification_en_ligne', 'registre', 'tiers', 'visite');
+create type type_analyse as enum ('note_sectorielle', 'opportunite', 'panorama');
 
 -- Référentiel des secteurs d'activité.
 create table secteurs (
@@ -267,6 +268,36 @@ comment on column evenements.nouvelle_valeur is 'Valeur après le changement.';
 comment on column evenements.motif is 'Raison du changement, en une phrase.';
 comment on column evenements.demo is 'true si la ligne est fictive.';
 
+-- Analyses publiées par l'observatoire. Une analyse interprète les faits du référentiel et des sources publiques ; elle est signée, datée et sépare les faits des hypothèses. Le texte est dans data/analyses/<fichier>.
+create table analyses (
+  id text primary key check (id ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  titre text not null,
+  type_analyse type_analyse not null,
+  resume text not null,
+  fichier text not null,
+  auteur text not null,
+  date_publication date not null,
+  date_mise_a_jour date,
+  niveau_confiance niveau_confiance not null,
+  publie boolean not null,
+  demo boolean not null,
+  cree_le timestamptz not null default now(),
+  modifie_le timestamptz not null default now()
+);
+
+comment on table analyses is 'Analyses publiées par l''observatoire. Une analyse interprète les faits du référentiel et des sources publiques ; elle est signée, datée et sépare les faits des hypothèses. Le texte est dans data/analyses/<fichier>.';
+comment on column analyses.id is 'Identifiant stable (kebab-case), utilisé dans l''adresse de la page.';
+comment on column analyses.titre is 'Titre de l''analyse.';
+comment on column analyses.type_analyse is 'Nature de l''analyse.';
+comment on column analyses.resume is 'Conclusion principale, en une ou deux phrases.';
+comment on column analyses.fichier is 'Nom du fichier Markdown du texte, dans data/analyses/.';
+comment on column analyses.auteur is 'Signature de l''analyse (nom ou pseudonyme éditorial).';
+comment on column analyses.date_publication is 'Date de publication.';
+comment on column analyses.date_mise_a_jour is 'Date de la dernière mise à jour, si le texte a changé après publication.';
+comment on column analyses.niveau_confiance is 'Solidité des preuves qui soutiennent la conclusion.';
+comment on column analyses.publie is 'true si l''analyse est visible sur le site.';
+comment on column analyses.demo is 'true si la ligne est fictive.';
+
 -- Sources des informations générales, séparées par ';'.
 create table startups_sources (
   startup_id text not null references startups(id) on delete cascade,
@@ -322,5 +353,29 @@ create table evenements_sources (
   primary key (evenement_id, source_id)
 );
 comment on table evenements_sources is 'Preuves.';
+
+-- Secteurs concernés, séparés par ';'.
+create table analyses_secteurs (
+  analyse_id text not null references analyses(id) on delete cascade,
+  secteur_id text not null references secteurs(id),
+  primary key (analyse_id, secteur_id)
+);
+comment on table analyses_secteurs is 'Secteurs concernés, séparés par '';''.';
+
+-- Startups du registre citées, séparées par ';'.
+create table analyses_startups (
+  analyse_id text not null references analyses(id) on delete cascade,
+  startup_id text not null references startups(id),
+  primary key (analyse_id, startup_id)
+);
+comment on table analyses_startups is 'Startups du registre citées, séparées par '';''.';
+
+-- Sources externes utilisées. Les faits tirés du registre renvoient aux fiches.
+create table analyses_sources (
+  analyse_id text not null references analyses(id) on delete cascade,
+  source_id text not null references sources(id),
+  primary key (analyse_id, source_id)
+);
+comment on table analyses_sources is 'Sources externes utilisées. Les faits tirés du registre renvoient aux fiches.';
 
 commit;

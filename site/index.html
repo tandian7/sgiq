@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)">
-<title>StartupGuineeIQ, registre des startups guinéennes</title>
-<meta name="description" content="Registre indépendant des startups guinéennes : statut d’activité, financements, sources et date de dernière vérification pour chaque entreprise.">
+<title>StartupGuineeIQ, observatoire de l’écosystème startup guinéen</title>
+<meta name="description" content="Observatoire indépendant de l’écosystème startup guinéen : registre vérifié des startups et de leurs financements, indicateurs par secteur et analyses signées.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="StartupGuineeIQ">
-<meta property="og:title" content="StartupGuineeIQ, registre des startups guinéennes">
-<meta property="og:description" content="Startups guinéennes, financements et statut d’activité, chaque information vérifiée, datée et sourcée.">
+<meta property="og:title" content="StartupGuineeIQ, observatoire de l’écosystème startup guinéen">
+<meta property="og:description" content="Qui crée quoi, qui finance quoi, et ce qui manque encore : faits vérifiés, indicateurs et analyses sur les startups guinéennes.">
 <meta property="og:url" content="https://lansanacisse.github.io/sgiq/">
 <meta property="og:image" content="https://lansanacisse.github.io/sgiq/assets/partage.png">
 <meta name="sg-repo" content="lansanacisse/sgiq">
@@ -25,13 +25,14 @@
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<p id="demo" class="demo" hidden>Version de démonstration : les startups, financements et sources affichés sont fictifs.</p>
+<p id="demo" class="demo" hidden>Version de démonstration : les startups, financements, analyses et sources affichés sont fictifs.</p>
 <header class="wrap top">
   <button type="button" id="menu-btn" class="icon-btn narrow-flex" aria-label="Ouvrir le menu" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <a class="brand" href="#explorer"><img src="assets/logo.svg" width="32" height="32" alt=""><b>StartupGuineeIQ</b></a>
+  <a class="brand" href="#accueil"><img src="assets/logo.svg" width="32" height="32" alt=""><b>StartupGuineeIQ</b></a>
   <nav class="tabs" aria-label="Sections">
     <div class="seg" id="nav">
-      <a href="#explorer" data-v="explorer">Explorer</a>
+      <a href="#analyses" data-v="analyses">Analyses</a>
+      <a href="#explorer" data-v="explorer">Registre</a>
       <a href="#financements" data-v="financements">Financements</a>
       <a href="#indicateurs" data-v="indicateurs">Indicateurs</a>
       <a href="#methodologie" data-v="methodologie">Méthodologie</a>
@@ -41,19 +42,21 @@
 <dialog id="drawer" class="drawer" aria-label="Menu">
   <div class="drawer-head"><span class="drawer-brand"><img src="assets/logo.svg" width="28" height="28" alt="">StartupGuineeIQ</span><button type="button" class="icon-btn" data-close-drawer aria-label="Fermer le menu"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <nav aria-label="Sections du site"><ul class="drawer-nav">
-    <li><a href="#explorer" data-v="explorer" data-close-drawer><b>Explorer les startups</b><span>Le répertoire, avec recherche et filtres</span></a></li>
+    <li><a href="#accueil" data-v="accueil" data-close-drawer><b>Accueil</b><span>L’observatoire en un coup d’œil</span></a></li>
+    <li><a href="#analyses" data-v="analyses" data-close-drawer><b>Analyses</b><span>Secteurs, financements et besoins peu couverts</span></a></li>
+    <li><a href="#explorer" data-v="explorer" data-close-drawer><b>Registre</b><span>Les startups, avec recherche et filtres</span></a></li>
     <li><a href="#financements" data-v="financements" data-close-drawer><b>Financements</b><span>Levées, subventions et prix documentés</span></a></li>
-    <li><a href="#indicateurs" data-v="indicateurs" data-close-drawer><b>Indicateurs</b><span>Qualité des données, chiffres et évolutions</span></a></li>
-    <li><a href="#methodologie" data-v="methodologie" data-close-drawer><b>Méthodologie</b><span>Définitions et règles de vérification</span></a></li>
+    <li><a href="#indicateurs" data-v="indicateurs" data-close-drawer><b>Indicateurs</b><span>Chiffres par secteur, qualité des données, évolutions</span></a></li>
+    <li><a href="#methodologie" data-v="methodologie" data-close-drawer><b>Méthodologie</b><span>Vérification des faits, règles des analyses</span></a></li>
   </ul></nav>
   <p class="drawer-foot"><a href="#a-propos" data-close-drawer>À propos</a><a href="#contact" data-close-drawer>Contact</a></p>
 </dialog>
-<main class="wrap" id="view"><p class="mute" role="status">Chargement du registre…</p></main>
-<noscript><p class="wrap">Ce site a besoin de JavaScript pour afficher le registre.</p></noscript>
+<main class="wrap" id="view"><p class="mute" role="status">Chargement des données…</p></main>
+<noscript><p class="wrap">Ce site a besoin de JavaScript pour afficher le registre et les analyses.</p></noscript>
 <footer class="wrap"><div class="foot">
   <div class="foot-about">
     <p class="foot-brand">StartupGuineeIQ</p>
-    <p>Registre indépendant des startups guinéennes. Chaque statut s’appuie sur une preuve datée ; une absence d’information récente ne vaut jamais preuve de fermeture.</p>
+    <p>Observatoire indépendant de l’écosystème startup guinéen. Les faits du registre sont sourcés et datés ; les analyses sont signées et séparent toujours les faits des hypothèses.</p>
   </div>
   <nav class="foot-nav" aria-label="Informations">
     <ul class="foot-links">

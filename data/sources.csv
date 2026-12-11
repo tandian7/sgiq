@@ -34,3 +34,5 @@ src-fin-10,communique,Liste des lauréats,https://example.org/demo/src-fin-10,,2
 src-fin-11,communique,Communiqué de presse,https://example.org/demo/src-fin-11,,2024-06-11,2024-06-11,,true
 src-tinkisso-levee,communique,Annonce d’ouverture du tour seed,https://example.org/demo/src-tinkisso-levee,,2026-10-30,2026-10-30,,true
 src-fonio-levee,entretien,Entretien avec le fondateur sur le tour pré-seed,,,,2026-10-28,,true
+src-analyse-agri-1,communique,Appel à projets pour la transformation agricole en Guinée,https://example.org/demo/src-analyse-agri-1,Bailleur fictif,2026-09-15,2026-12-01,,true
+src-analyse-agri-2,presse,Article sur les pertes post-récolte dans les régions agricoles,https://example.org/demo/src-analyse-agri-2,Média fictif,2026-10-02,2026-12-01,,true
