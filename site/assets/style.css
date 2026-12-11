@@ -309,3 +309,12 @@ dl.defs{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:var(--s
 .idea-facts{grid-template-columns:repeat(2,minmax(0,1fr));padding-top:var(--s3);border-top:1px solid var(--line)}
 @media(max-width:600px){.ifilters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ifilters .grow{grid-column:1/-1}}
 @media(max-width:900px){.ideas .feat{grid-column:auto}}
+
+/* Recherche d'idées par IA */
+.ia label{display:flex;flex-direction:column;gap:2px}
+.ia textarea{width:100%;min-height:84px;resize:vertical;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:var(--s3)}
+.ia-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s3)}
+.ia-foot span{flex:1 1 280px}
+.lead-s{font-size:var(--fs-l)}
+.why{font-size:14px;color:var(--ink2);padding-top:var(--s2);border-top:1px solid var(--line)}
+.ia-warn{font-size:var(--fs-s);background:var(--warn-bg);color:var(--warn);border-radius:var(--r);padding:var(--s2) var(--s3);margin-top:var(--s2)}

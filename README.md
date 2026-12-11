@@ -6,7 +6,7 @@ Observatoire indépendant de l'écosystème startup guinéen. Trois couches, tou
 2. **Les indicateurs** : des calculs automatiques sur ces faits, par secteur et dans le temps, sans interprétation.
 3. **Les analyses** : des lectures signées et datées (état d'un secteur, besoins peu couverts) qui séparent toujours les faits des hypothèses.
 
-La rubrique **Idées** publie, à la manière d'IdeaBrowser, des idées d'entreprise adaptées à la Guinée : problème, solution, pourquoi maintenant, ce qui existe déjà (fiches du registre), modèle économique, budget pour tester, premiers pas, risques, et quatre notes justifiées (demande, concurrence, faisabilité, financement). La plus récente est mise en avant sur l'accueil.
+La rubrique **Idées** publie, à la manière d'IdeaBrowser, des idées d'entreprise adaptées à la Guinée : problème, solution, pourquoi maintenant, ce qui existe déjà (fiches du registre), modèle économique, budget pour tester, premiers pas, risques, et quatre notes justifiées (demande, concurrence, faisabilité, financement). La plus récente est mise en avant sur l'accueil. Une [recherche par IA](docs/recherche-ia.md), facultative, propose aux visiteurs les idées qui correspondent à leur profil.
 
 Site : https://lansanacisse.github.io/sgiq/
 
@@ -41,6 +41,7 @@ Pour proposer une startup ou signaler une erreur sans toucher aux fichiers : [ou
 - [Dictionnaire de données](docs/dictionnaire-donnees.md)
 - [Roadmap](docs/roadmap.md)
 - [Analyses : règles et mise en œuvre](docs/module-opportunites.md)
+- [Recherche d'idées par IA : fonctionnement et déploiement](docs/recherche-ia.md)
 
 ## Licence
 
